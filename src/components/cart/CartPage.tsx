@@ -28,7 +28,7 @@ export const CartPage: React.FC = () => {
                   />
                   <div>
                     <h2 className="text-xl font-bold text-neutral-800">{item.name}</h2>
-                    <p className="text-neutral-600">Price: ${item.price.toFixed(2)}</p>
+                    <p className="text-neutral-600">Price: ${item.price}</p>
                     <p className="text-neutral-600">Quantity: {item.quantity}</p>
                   </div>
                 </div>

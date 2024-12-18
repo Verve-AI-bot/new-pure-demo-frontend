@@ -1,0 +1,146 @@
+[
+    {
+        "id": 1,
+        "name": "Hydration Serum",
+        "collection": "daily-essentials",
+        "image": "https://images.unsplash.com/photo-1556228720-195a672e8a03?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800",
+        "description": "Replenish your skin’s moisture levels with our lightweight hydration serum. Perfect for daily use to achieve a dewy, healthy glow.",
+        "price": "$45.00",
+        "benefits": ["Intense hydration", "Non-greasy formula", "Suitable for all skin types"]
+    },
+    {
+        "id": 2,
+        "name": "Glow Boost",
+        "collection": "daily-essentials",
+        "image": "https://cdn.pixabay.com/photo/2023/08/21/06/12/cosmetic-product-packaging-8203645_1280.jpg",
+        "description": "Unlock your skin’s natural radiance with our Glow Boost serum. Enriched with vitamins to brighten and even your complexion.",
+        "price": "$50.00",
+        "benefits": ["Brightens skin", "Evens skin tone", "Rich in antioxidants"]
+    },
+    {
+        "id": 3,
+        "name": "Rejuvenating Eye Cream",
+        "collection": "daily-essentials",
+        "image": "https://plus.unsplash.com/premium_photo-1674949802338-f94005eb5b0a?q=80&w=3087&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "description": "Say goodbye to tired eyes with our rejuvenating eye cream. Reduces puffiness and minimizes dark circles.",
+        "price": "$35.00",
+        "benefits": ["Reduces puffiness", "Minimizes dark circles", "Hydrating formula"]
+    },
+    {
+        "id": 4,
+        "name": "Soothing Face Mask",
+        "collection": "daily-essentials",
+        "image": "https://cdn.pixabay.com/photo/2018/08/12/11/04/woman-3600521_1280.jpg",
+        "description": "Relax and rejuvenate with our soothing face mask. Enriched with natural ingredients for a calming effect.",
+        "price": "$25.00",
+        "benefits": ["Calms skin", "Detoxifies pores", "Leaves skin refreshed"]
+    },
+    {
+        "id": 5,
+        "name": "Daily Moisturizer",
+        "collection": "daily-essentials",
+        "image": "https://cdn.pixabay.com/photo/2019/12/23/01/16/cream-4713579_1280.jpg",
+        "description": "Keep your skin soft and smooth with our lightweight daily moisturizer. Perfect for all-day hydration.",
+        "price": "$30.00",
+        "benefits": ["Lightweight", "Non-greasy", "All-day hydration"]
+    },
+    {
+        "id": 6,
+        "name": "Exfoliating Scrub",
+        "collection": "daily-essentials",
+        "image": "https://cdn.pixabay.com/photo/2020/08/09/15/54/natural-cosmetics-5475877_1280.jpg",
+        "description": "Reveal smoother skin with our gentle exfoliating scrub. Removes dead skin cells and unclogs pores.",
+        "price": "$20.00",
+        "benefits": ["Gentle exfoliation", "Unclogs pores", "Brightens complexion"]
+    },
+    {
+        "id": 7,
+        "name": "Refreshing Facial Toner",
+        "collection": "refreshing-toners",
+        "image": "https://cdn.pixabay.com/photo/2019/06/09/19/57/water-4262793_1280.jpg",
+        "description": "Balance and revitalize your skin with our alcohol-free facial toner. Removes impurities and tightens pores for a clearer complexion.",
+        "price": "$28.00",
+        "benefits": ["Balances skin pH", "Tightens pores", "Removes impurities"]
+    },
+    {
+        "id": 8,
+        "name": "Nourishing Shampoo",
+        "collection": "gentle-shampoos",
+        "image": "https://cdn.pixabay.com/photo/2021/11/24/23/19/bathroom-6822245_1280.jpg",
+        "description": "Cleanse and strengthen your hair with our nourishing shampoo. Infused with natural oils to promote healthy, shiny locks.",
+        "price": "$22.00",
+        "benefits": ["Strengthens hair", "Adds shine", "Sulfate-free formula"]
+    },
+    {
+        "id": 9,
+        "name": "Jade Roller",
+        "collection": "daily-essentials",
+        "image": "https://cdn.pixabay.com/photo/2022/07/04/23/59/jade-7302074_1280.jpg",
+        "description": "Experience the soothing benefits of our Jade Roller, designed to enhance blood circulation and reduce puffiness for a radiant glow.",
+        "price": "$75.00",
+        "benefits": ["Comprehensive daily care", "Suitable for all skin types", "Travel-friendly sizes"]
+    },
+    {
+        "id": 10,
+        "name": "Clarifying Shampoo",
+        "collection": "gentle-shampoos",
+        "image": "https://cdn.pixabay.com/photo/2019/05/19/07/46/shampoo-4213395_1280.jpg",
+        "description": "Deep clean your scalp with our clarifying shampoo. Removes buildup and leaves your hair feeling refreshed.",
+        "price": "$24.00",
+        "benefits": ["Deep cleaning", "Removes buildup", "Safe for color-treated hair"]
+    },
+    {
+        "id": 11,
+        "name": "Brightening Toner",
+        "collection": "refreshing-toners",
+        "image": "https://cdn.pixabay.com/photo/2015/08/25/03/51/toner-906142_1280.jpg",
+        "description": "Achieve a radiant complexion with our brightening toner. Formulated to reduce dark spots and uneven skin tone.",
+        "price": "$30.00",
+        "benefits": ["Brightens skin", "Evens skin tone", "Gentle formula"]
+    },
+    {
+        "id": 12,
+        "name": "Herbal Shampoo",
+        "collection": "gentle-shampoos",
+        "image": "https://cdn.pixabay.com/photo/2023/12/04/15/14/bottle-8429706_1280.jpg",
+        "description": "Nourish your hair with our herbal shampoo, enriched with botanical extracts for healthier hair.",
+        "price": "$19.00",
+        "benefits": ["Botanical ingredients", "Restores shine", "Strengthens roots"]
+    },
+    {
+        "id": 13,
+        "name": "Gentle Hair Mask",
+        "collection": "gentle-shampoos",
+        "image": "https://cdn.pixabay.com/photo/2017/09/28/06/50/oil-discharge-2794477_1280.jpg",
+        "description": "Restore and replenish your hair with our gentle hair mask. Provides intense hydration and reduces frizz.",
+        "price": "$35.00",
+        "benefits": ["Deep hydration", "Reduces frizz", "Restores shine"]
+    },
+    {
+        "id": 14,
+        "name": "Herbal Body Wash",
+        "collection": "daily-essentials",
+        "image": "https://cdn.pixabay.com/photo/2019/06/30/10/02/soap-4307709_1280.jpg",
+        "description": "Start your day with the refreshing scent of our herbal body wash. Cleanses and revitalizes your skin naturally.",
+        "price": "$18.00",
+        "benefits": ["Gentle cleansing", "Natural ingredients", "Moisturizes skin"]
+    },
+    {
+        "id": 15,
+        "name": "Repairing Night Cream",
+        "collection": "daily-essentials",
+        "image": "https://cdn.pixabay.com/photo/2018/06/25/13/00/cream-3496778_1280.jpg",
+        "description": "Wake up to healthier skin with our repairing night cream. Designed to nourish and repair your skin as you sleep.",
+        "price": "$40.00",
+        "benefits": ["Nourishes skin", "Repairs overnight", "Non-greasy"]
+    },
+    {
+        "id": 16,
+        "name": "Vitamin C Serum",
+        "collection": "daily-essentials",
+        "image": "https://cdn.pixabay.com/photo/2018/02/19/10/20/cosmetic-oil-3164684_1280.jpg",
+        "description": "Brighten your skin and reduce the appearance of dark spots with our potent vitamin C serum.",
+        "price": "$55.00",
+        "benefits": ["Brightens complexion", "Reduces dark spots", "Antioxidant-rich"]
+    }
+]

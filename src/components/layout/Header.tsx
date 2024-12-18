@@ -42,12 +42,6 @@ export const Header: React.FC = () => {
               >
                 Contact Us
               </Link>
-              <Link
-                to="/cart"
-                className="text-neutral-600 hover:text-neutral-900 transition-colors"
-              >
-               Cart
-              </Link>
 
             </nav>
 
@@ -68,8 +62,12 @@ export const Header: React.FC = () => {
               variant="outline"
               size="sm"
               className="p-2 flex items-center justify-center rounded-full border border-neutral-300 hover:border-neutral-600"
-            >
+            >            <Link
+            to="/cart"
+            className="text-neutral-600 hover:text-neutral-900 transition-colors"
+          >
               <ShoppingBag className="h-5 w-5 text-neutral-600" />
+              </Link>
             </Button>
           </div>
         </div>

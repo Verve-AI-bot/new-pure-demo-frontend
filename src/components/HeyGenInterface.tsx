@@ -1,270 +1,286 @@
-import React, { useState, useRef, useEffect } from 'react';
-import StreamingAvatar, { AvatarQuality, StreamingEvents } from '@heygen/streaming-avatar';
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import StreamingAvatar, { AvatarQuality, StreamingEvents, TaskType } from "@heygen/streaming-avatar";
 
 export const HeyGenInterface: React.FC = () => {
   const [avatar, setAvatar] = useState<StreamingAvatar | null>(null);
-  const [sessionData, setSessionData] = useState<any>(null);
-  const [userInput, setUserInput] = useState<string>('');
-  const [status, setStatus] = useState<string[]>([]);
+  const avatarRef = useRef<StreamingAvatar | null>(null); // Ref for immediate access to avatar
+  const [avatarResponse, setAvatarResponse] = useState<string>("");
   const [isListening, setIsListening] = useState<boolean>(false);
-  const [compact, setCompact] = useState<boolean>(false);
-
+  const [isSessionActive, setIsSessionActive] = useState<boolean>(false);
+  const sessionActiveRef = useRef<boolean>(false); // Ref for session state
+  const recognitionRef = useRef<any>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const startButtonRef = useRef<HTMLButtonElement>(null);
-  const endButtonRef = useRef<HTMLButtonElement>(null);
+  const isRecognitionActive = useRef<boolean>(false);
+
+  const navigate = useNavigate(); // For in-app navigation
+
+  // Map product names to IDs
+  const productIds = {
+    "Hydration Serum": "1",
+    "Daily Moisturizer": "2",
+    "Soothing Face Mask": "3",
+  };
 
   const updateStatus = (message: string) => {
-    const timestamp = new Date().toLocaleTimeString();
-    setStatus((prev) => [...prev, `[${timestamp}] ${message}`]);
-    console.log(`[Debug: ${timestamp}] ${message}`);
+    console.log(`[Status]: ${message}`);
   };
+
+  useEffect(() => {
+    sessionActiveRef.current = isSessionActive;
+  }, [isSessionActive]);
+
+  useEffect(() => {
+    avatarRef.current = avatar; // Keep the ref in sync with the state
+  }, [avatar]);
 
   const fetchAccessToken = async (): Promise<string> => {
     const apiKey = import.meta.env.VITE_HEYGEN_API_KEY;
     if (!apiKey) {
-      updateStatus('No API key found. Please ensure VITE_HEYGEN_API_KEY is set.');
-      throw new Error('No API key provided');
+      updateStatus("No API key found. Ensure VITE_HEYGEN_API_KEY is set.");
+      throw new Error("API key missing.");
     }
-    updateStatus('Fetching access token...');
+
     try {
-      const response = await fetch('https://api.heygen.com/v1/streaming.create_token', {
-        method: 'POST',
-        headers: { 'x-api-key': apiKey },
+      const response = await fetch("https://api.heygen.com/v1/streaming.create_token", {
+        method: "POST",
+        headers: { "x-api-key": apiKey },
       });
 
       if (!response.ok) {
         const errorText = await response.text();
-        updateStatus(`Failed to fetch access token. Status: ${response.status}, Body: ${errorText}`);
-        throw new Error(`API returned status ${response.status}`);
+        updateStatus(`Token fetch failed: ${errorText}`);
+        throw new Error(`API error: ${response.status}`);
       }
 
-      const json = await response.json();
-      updateStatus('Access token fetched successfully.');
-      return json.data.token;
+      const data = await response.json();
+      updateStatus("Access token fetched.");
+      return data.data.token;
     } catch (error) {
-      updateStatus(`Error fetching access token: ${String(error)}`);
+      updateStatus(`Token fetch error: ${error}`);
       throw error;
     }
   };
 
-  const initializeAvatarSession = async () => {
-    updateStatus('Initializing avatar session...');
-    try {
-      const token = await fetchAccessToken();
-      if (!token) throw new Error('No token returned from fetchAccessToken');
-
-      const newAvatar = new StreamingAvatar({ token });
-      setAvatar(newAvatar);
-
-      const session = await newAvatar.createStartAvatar({
-        quality: AvatarQuality.Medium,
-        avatarName: '73c84e2b886940099c5793b085150f2f',
-        knowledgeId: '386047c1c8e24d8c93a6c3fea214c224',
-      });
-
-      setSessionData(session);
-      updateStatus('Avatar session initialized successfully.');
-
-      if (startButtonRef.current) startButtonRef.current.disabled = true;
-      if (endButtonRef.current) {
-        endButtonRef.current.disabled = false;
-        updateStatus('End Session button enabled.');
-      }
-
-      newAvatar.on(StreamingEvents.STREAM_READY, handleStreamReady);
-      newAvatar.on(StreamingEvents.STREAM_DISCONNECTED, handleStreamDisconnected);
-    } catch (error) {
-      updateStatus(`Failed to initialize avatar session: ${String(error)}`);
-    }
-  };
-
-  const handleStreamReady = (event: any) => {
-    updateStatus('Avatar stream is ready.');
-    if (event.detail && videoRef.current) {
-      videoRef.current.srcObject = event.detail;
-      videoRef.current.onloadedmetadata = () => {
-        videoRef.current?.play().catch((err) => updateStatus(`Error playing video: ${String(err)}`));
-      };
-    } else {
-      updateStatus('Stream is not available.');
-    }
-  };
-
-  const handleStreamDisconnected = () => {
-    updateStatus('Avatar stream disconnected.');
-    if (videoRef.current) videoRef.current.srcObject = null;
-
-    if (startButtonRef.current) startButtonRef.current.disabled = false;
-    if (endButtonRef.current) endButtonRef.current.disabled = true;
-  };
-
-  const terminateAvatarSession = async () => {
-    updateStatus('Terminating avatar session...');
-  
-    if (!avatar || !sessionData) {
-      updateStatus('No active session to terminate.');
-      return;
-    }
-  
-    try {
-      updateStatus('Stopping avatar session...');
-      await avatar.stopAvatar();
-      
-      updateStatus('Clearing video element...');
-      if (videoRef.current) {
-        videoRef.current.srcObject = null;
-      }
-  
-      updateStatus('Resetting state...');
-      setAvatar(null);
-      setSessionData(null);
-  
-      updateStatus('Avatar session terminated successfully.');
-
-      if (startButtonRef.current) startButtonRef.current.disabled = false;
-      if (endButtonRef.current) endButtonRef.current.disabled = true;
-    } catch (error) {
-      updateStatus(`Failed to terminate avatar session: ${String(error)}`);
-    }
-  };
-
-  const handleSpeak = async (text: string) => {
-    updateStatus(`Attempting to speak text: "${text}"`);
-    if (!avatar) {
-      updateStatus('Avatar session is not active. Unable to speak.');
-      return;
-    }
-    if (!text.trim()) {
-      updateStatus('No input provided. Please enter text to speak.');
-      return;
-    }
-
-    try {
-      await avatar.speak({ text });
-      updateStatus(`Avatar spoke: "${text}"`);
-      setUserInput('');
-    } catch (error) {
-      updateStatus(`Failed to make avatar speak: ${String(error)}`);
-    }
-  };
-
-  const handleVoiceInput = () => {
+  const initializeSpeechRecognition = () => {
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
     if (!SpeechRecognition) {
-      updateStatus('Speech recognition is not supported in this browser.');
-      return;
+      updateStatus("Speech recognition is unsupported in this browser.");
+      return null;
     }
 
     const recognition = new SpeechRecognition();
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.interimResults = false;
-    recognition.lang = 'en-US';
+    recognition.lang = "en-US";
 
     recognition.onstart = () => {
+      isRecognitionActive.current = true;
       setIsListening(true);
-      updateStatus('Listening for voice input...');
+      updateStatus("Voice recognition started.");
     };
 
     recognition.onresult = async (event: any) => {
-      const transcript = event.results[0][0].transcript;
-      updateStatus(`Recognized voice input: "${transcript}"`);
-      setIsListening(false);
-      await handleSpeak(transcript); // Auto-trigger Speak with recognized text
+      const transcript = Array.from(event.results)
+        .map((result) => result[0].transcript)
+        .join("");
+      updateStatus(`Recognized input: "${transcript}"`);
+
+      if (sessionActiveRef.current) {
+        await sendTextToAvatar(transcript);
+      } else {
+        updateStatus("Session is not active. Ignoring input.");
+      }
     };
 
     recognition.onerror = (event: any) => {
-      updateStatus(`Voice input error: ${event.error}`);
-      setIsListening(false);
+      updateStatus(`Voice recognition error: ${event.error}`);
     };
 
     recognition.onend = () => {
+      isRecognitionActive.current = false;
       setIsListening(false);
+      if (sessionActiveRef.current) {
+        updateStatus("Voice recognition stopped. Restarting...");
+        recognition.start();
+      }
     };
 
-    recognition.start();
+    return recognition;
   };
+
+  const createAvatarSession = async () => {
+    if (isSessionActive) {
+      updateStatus("Session already active. Skipping initialization.");
+      return;
+    }
+
+    try {
+      const token = await fetchAccessToken();
+      const newAvatar = new StreamingAvatar({ token });
+      setAvatar(newAvatar);
+      avatarRef.current = newAvatar; // Update ref immediately
+
+      await newAvatar.createStartAvatar({
+        quality: AvatarQuality.Medium,
+        avatarName: "73c84e2b886940099c5793b085150f2f",
+        knowledgeId: "386047c1c8e24d8c93a6c3fea214c224",
+      });
+
+      updateStatus("Avatar session created.");
+      setIsSessionActive(true);
+      sessionActiveRef.current = true;
+
+      newAvatar.on(StreamingEvents.STREAM_READY, (event: any) => {
+        const videoElement = videoRef.current;
+        if (event.detail && videoElement) {
+          videoElement.srcObject = event.detail;
+          videoElement.play().catch(() => updateStatus("Error playing video."));
+        }
+
+        updateStatus("Stream ready.");
+        startVoiceRecognition();
+      });
+
+      newAvatar.on(StreamingEvents.AVATAR_TALKING_MESSAGE, (message: any) => {
+        const response = message?.detail?.message || "";
+        setAvatarResponse((prev) => {
+          const newResponse = `${prev} ${response}`.trim();
+          updateStatus(newResponse);
+
+          navigateBasedOnResponse(newResponse); // Trigger navigation based on the response
+          return newResponse;
+        });
+      });
+
+
+      newAvatar.on(StreamingEvents.STREAM_DISCONNECTED, () => {
+        updateStatus("Stream disconnected.");
+        if (videoRef.current) videoRef.current.srcObject = null;
+        terminateAvatarSession();
+      });
+    } catch (error) {
+      updateStatus(`Error creating avatar session: ${error}`);
+    }
+  };
+
+  const sendTextToAvatar = async (text: string) => {
+    const currentAvatar = avatarRef.current; // Access avatar from ref
+
+    if (!currentAvatar) {
+      updateStatus("Cannot send text. Avatar is not initialized.");
+      return;
+    }
+
+    try {
+      await currentAvatar.speak({ text, taskType: TaskType.TALK });
+      updateStatus("Text sent to avatar.");
+    } catch (error) {
+      updateStatus(`Error sending text: ${error}`);
+    }
+  };
+
+  const terminateAvatarSession = async () => {
+    const currentAvatar = avatarRef.current;
+
+    if (!currentAvatar) {
+      updateStatus("No active avatar session to terminate.");
+      return;
+    }
+
+    try {
+      await currentAvatar.stopAvatar();
+      setAvatar(null);
+      avatarRef.current = null; // Clear the ref
+      setIsSessionActive(false);
+      sessionActiveRef.current = false;
+      updateStatus("Avatar session terminated.");
+    } catch (error) {
+      updateStatus(`Error terminating session: ${error}`);
+    }
+    stopVoiceRecognition();
+  };
+
+  const startVoiceRecognition = () => {
+    if (!recognitionRef.current) {
+      recognitionRef.current = initializeSpeechRecognition();
+    }
+    if (!isRecognitionActive.current) {
+      recognitionRef.current?.start();
+    }
+  };
+
+  const stopVoiceRecognition = () => {
+    if (isRecognitionActive.current) {
+      recognitionRef.current?.stop();
+    }
+  };
+
+  const navigateBasedOnResponse = (response: string) => {
+    // Normalize the response: remove special characters, extra spaces, and fix split words
+    const normalizedResponse = response
+      .replace(/[^a-zA-Z0-9\s]/g, "") // Remove special characters
+      .replace(/\s+/g, " ") // Replace multiple spaces with a single space
+      .replace(/(\b[a-zA-Z])\s+([a-zA-Z]\b)/g, "$1$2") // Fix split words like 'hyd ration' -> 'hydration'
+      .toLowerCase();
+  
+    updateStatus(`Normalized Avatar Response: ${normalizedResponse}`);
+  
+    // Loop through productIds to find a match
+    Object.keys(productIds).forEach((product) => {
+      const normalizedProduct = product
+        .replace(/[^a-zA-Z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .replace(/(\b[a-zA-Z])\s+([a-zA-Z]\b)/g, "$1$2") // Normalize product names the same way
+        .toLowerCase();
+  
+      updateStatus(`Checking match for: ${normalizedProduct}`);
+  
+      if (normalizedResponse.includes(normalizedProduct)) {
+        const productId = productIds[product];
+        updateStatus(`Navigating to product page: ${product}`);
+        navigate(`/product/${productId}`);
+      }
+    });
+  };
+  
+  
 
   useEffect(() => {
     return () => {
-      if (avatar && sessionData) {
-        avatar.stopAvatar().catch((err) => updateStatus(`Error stopping avatar on unmount: ${String(err)}`));
-      }
+      terminateAvatarSession();
     };
-  }, [avatar, sessionData]);
+  }, []);
 
   return (
-    <div
-      className={`max-w-4xl mx-auto ${
-        compact ? 'p-4 rounded-full bg-neutral-200 flex items-center justify-center' : 'p-8 rounded-lg bg-neutral-50'
-      } shadow-md mt-10 ${compact ? 'space-y-0' : 'space-y-6'}`}
-    >
-      <h2 className="text-2xl font-serif text-center text-neutral-800">
-        {compact ? '' : 'Meet Your Skincare Companion: Glowy McGlowFace'}
-      </h2>
-      <video
-        ref={videoRef}
-        className={`${
-          compact
-            ? 'w-24 h-24 rounded-full border border-neutral-300 shadow-lg'
-            : 'w-full border border-neutral-200 rounded-md shadow-lg max-h-[300px]'
-        }`}
-        autoPlay
-      ></video>
-      {!compact && (
-        <>
-          <div className="flex flex-col md:flex-row gap-4 justify-center">
-            <button
-              ref={startButtonRef}
-              onClick={initializeAvatarSession}
-              className="w-full md:w-auto px-6 py-3 bg-green-500 text-white rounded-md hover:bg-green-600 transition"
-            >
-              Start Session
-            </button>
-            <button
-              ref={endButtonRef}
-              onClick={terminateAvatarSession}
-              className="w-full md:w-auto px-6 py-3 bg-red-500 text-white rounded-md hover:bg-red-600 transition"            >
-              End Session
-            </button>
-          </div>
-          <div className="flex flex-col md:flex-row gap-4">
-            <input
-              type="text"
-              value={userInput}
-              onChange={(e) => setUserInput(e.target.value)}
-              placeholder="Type something for Glowy to say..."
-              className="flex-1 p-3 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-            <button
-              onClick={() => handleSpeak(userInput)}
-              className="w-full md:w-auto px-6 py-3 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition"
-            >
-              Enter
-            </button>
-            <button
-              onClick={handleVoiceInput}
-              className={`w-full md:w-auto px-6 py-3 ${
-                isListening ? 'bg-gray-500' : 'bg-yellow-500'
-              } text-white rounded-md hover:bg-yellow-600 transition`}
-            >
-              {isListening ? 'Listening...' : 'Use Voice Input'}
-            </button>
-          </div>
-          <div className="p-4 bg-neutral-100 border border-neutral-300 rounded-lg h-[150px] overflow-y-auto text-sm">
-            {status.map((line, index) => (
-              <div key={index}>{line}</div>
-            ))}
-          </div>
-        </>
+    <div className="fixed top-5 right-5 w-96 bg-white p-6 rounded-lg shadow-lg z-50 space-y-4">
+      <h2 className="text-xl font-bold text-neutral-800">HeyGen Assistant</h2>
+      <video ref={videoRef} className="w-full rounded-lg shadow-md" autoPlay></video>
+      {avatarResponse && (
+        <div className="p-4 bg-neutral-100 border border-neutral-300 rounded-lg">
+          <h3 className="text-lg font-bold text-neutral-700">Avatar Says:</h3>
+          <p className="text-neutral-600">{avatarResponse}</p>
+        </div>
       )}
-      <div className="flex justify-center mt-4">
+      <div className="flex justify-between">
         <button
-          onClick={() => setCompact(!compact)}
-          className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition"
+          onClick={createAvatarSession}
+          className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition"
         >
-          {compact ? 'Switch to Large View' : 'Switch to Compact View'}
+          Start Session
         </button>
+        <button
+          onClick={terminateAvatarSession}
+          className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
+        >
+          End Session
+        </button>
+      </div>
+      <div className="text-sm">
+        <span className="font-semibold">Microphone Status: </span>
+        {isListening ? "Listening..." : "Inactive"}
       </div>
     </div>
   );
