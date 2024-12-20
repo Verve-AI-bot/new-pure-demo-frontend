@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 
 const collections = [
   {
@@ -29,6 +30,12 @@ const collections = [
 ];
 
 export const FeaturedCollections: React.FC = () => {
+  const navigate = useNavigate();
+
+  const handleViewCollection = (id: string) => {
+    navigate(`/collections/${id}`);
+  };
+
   return (
     <section className="py-16 bg-neutral-50">
       <div className="container mx-auto px-4">
@@ -59,12 +66,12 @@ export const FeaturedCollections: React.FC = () => {
               <p className="text-neutral-800 font-semibold mb-4">
                 Price Range: {collection.priceRange}
               </p>
-              <a
-                href={`/collections/${collection.id}`}
+              <button
                 className="text-blue-500 hover:text-blue-700 transition-colors text-sm underline"
+                onClick={() => handleViewCollection(collection.id)}
               >
                 View Collection
-              </a>
+              </button>
             </motion.div>
           ))}
         </div>

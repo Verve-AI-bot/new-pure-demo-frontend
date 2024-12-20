@@ -6,7 +6,19 @@
         "image": "https://images.unsplash.com/photo-1556228720-195a672e8a03?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800",
         "description": "Replenish your skin’s moisture levels with our lightweight hydration serum. Perfect for daily use to achieve a dewy, healthy glow.",
         "price": "$45.00",
-        "benefits": ["Intense hydration", "Non-greasy formula", "Suitable for all skin types"]
+        "benefits": ["Intense hydration", "Non-greasy formula", "Suitable for all skin types"],
+        "reviews": [
+            {
+                "reviewer": "Sophia Lee",
+                "rating": 5,
+                "comment": "This serum has completely transformed my skin! It feels so lightweight yet provides deep hydration that lasts all day. I’ve been using it for a month, and my skin looks visibly plumper and healthier. Highly recommend for anyone with dry skin."
+            },
+            {
+                "reviewer": "Emma Johnson",
+                "rating": 4,
+                "comment": "I love the texture and how quickly it absorbs into my skin. It’s perfect under makeup, and I’ve noticed a significant improvement in my skin’s moisture levels. The only downside is the price, but it’s worth it for the results."
+            }
+        ]
     },
     {
         "id": 2,
@@ -15,7 +27,19 @@
         "image": "https://cdn.pixabay.com/photo/2023/08/21/06/12/cosmetic-product-packaging-8203645_1280.jpg",
         "description": "Unlock your skin’s natural radiance with our Glow Boost serum. Enriched with vitamins to brighten and even your complexion.",
         "price": "$50.00",
-        "benefits": ["Brightens skin", "Evens skin tone", "Rich in antioxidants"]
+        "benefits": ["Brightens skin", "Evens skin tone", "Rich in antioxidants"],
+        "reviews": [
+            {
+                "reviewer": "Liam Carter",
+                "rating": 5,
+                "comment": "The Glow Boost serum is a game-changer for me! My dull skin now has a natural radiance, and the dark spots I had are barely visible. The consistency is perfect, and it smells so refreshing. I will definitely repurchase."
+            },
+            {
+                "reviewer": "Olivia Brown",
+                "rating": 4,
+                "comment": "This serum has noticeably evened out my skin tone. It feels luxurious, and I’ve received compliments on how bright my complexion looks. I just wish it came in a larger bottle."
+            }
+        ]
     },
     {
         "id": 3,
@@ -24,7 +48,19 @@
         "image": "https://plus.unsplash.com/premium_photo-1674949802338-f94005eb5b0a?q=80&w=3087&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
         "description": "Say goodbye to tired eyes with our rejuvenating eye cream. Reduces puffiness and minimizes dark circles.",
         "price": "$35.00",
-        "benefits": ["Reduces puffiness", "Minimizes dark circles", "Hydrating formula"]
+        "benefits": ["Reduces puffiness", "Minimizes dark circles", "Hydrating formula"],
+        "reviews": [
+            {
+                "reviewer": "Ava Martinez",
+                "rating": 5,
+                "comment": "I’ve struggled with dark circles for years, and this eye cream has been a lifesaver! Within a week, I noticed the puffiness reducing, and my under-eye area looks so much brighter. It’s now a staple in my skincare routine."
+            },
+            {
+                "reviewer": "Noah Wilson",
+                "rating": 4,
+                "comment": "The cream is very hydrating and works well for reducing puffiness. While it hasn’t completely eliminated my dark circles, there’s a noticeable improvement. A little goes a long way, so it’s great value for the price."
+            }
+        ]
     },
     {
         "id": 4,
@@ -33,7 +69,19 @@
         "image": "https://cdn.pixabay.com/photo/2018/08/12/11/04/woman-3600521_1280.jpg",
         "description": "Relax and rejuvenate with our soothing face mask. Enriched with natural ingredients for a calming effect.",
         "price": "$25.00",
-        "benefits": ["Calms skin", "Detoxifies pores", "Leaves skin refreshed"]
+        "benefits": ["Calms skin", "Detoxifies pores", "Leaves skin refreshed"],
+        "reviews": [
+            {
+                "reviewer": "Isabella Davis",
+                "rating": 5,
+                "comment": "This face mask is my go-to for a spa-like experience at home. It leaves my skin feeling refreshed and calm after a long day. The natural ingredients make it gentle on my sensitive skin."
+            },
+            {
+                "reviewer": "Mason Garcia",
+                "rating": 4,
+                "comment": "The mask works wonders for detoxifying my pores and reducing redness. It’s soothing and smells amazing. My only wish is for it to come in a bigger size."
+            }
+        ]
     },
     {
         "id": 5,
@@ -42,7 +90,19 @@
         "image": "https://cdn.pixabay.com/photo/2019/12/23/01/16/cream-4713579_1280.jpg",
         "description": "Keep your skin soft and smooth with our lightweight daily moisturizer. Perfect for all-day hydration.",
         "price": "$30.00",
-        "benefits": ["Lightweight", "Non-greasy", "All-day hydration"]
+        "benefits": ["Lightweight", "Non-greasy", "All-day hydration"],
+        "reviews": [
+            {
+                "reviewer": "Lucas Anderson",
+                "rating": 5,
+                "comment": "This moisturizer is perfect for everyday use. It’s lightweight and non-greasy, which is great for my combination skin. It keeps my skin hydrated all day without feeling heavy. Highly recommend!"
+            },
+            {
+                "reviewer": "Amelia Moore",
+                "rating": 4,
+                "comment": "I’ve been using this for a couple of weeks, and my skin feels much smoother. It absorbs quickly and doesn’t leave a shiny finish. The only drawback is that it doesn’t have SPF."
+            }
+        ]
     },
     {
         "id": 6,
@@ -51,7 +111,19 @@
         "image": "https://cdn.pixabay.com/photo/2020/08/09/15/54/natural-cosmetics-5475877_1280.jpg",
         "description": "Reveal smoother skin with our gentle exfoliating scrub. Removes dead skin cells and unclogs pores.",
         "price": "$20.00",
-        "benefits": ["Gentle exfoliation", "Unclogs pores", "Brightens complexion"]
+        "benefits": ["Gentle exfoliation", "Unclogs pores", "Brightens complexion"],
+        "reviews": [
+            {
+                "reviewer": "Emily Roberts",
+                "rating": 5,
+                "comment": "This scrub is amazing! It’s gentle but very effective. My skin feels so smooth after using it, and it doesn’t irritate my sensitive skin. I use it twice a week, and I can see a big difference in my complexion."
+            },
+            {
+                "reviewer": "James Clark",
+                "rating": 4,
+                "comment": "I like how it cleanses deeply without being too harsh. My pores feel cleaner, and my skin looks brighter. I wish it came in a bigger tube, though."
+            }
+        ]
     },
     {
         "id": 7,
@@ -60,7 +132,19 @@
         "image": "https://cdn.pixabay.com/photo/2019/06/09/19/57/water-4262793_1280.jpg",
         "description": "Balance and revitalize your skin with our alcohol-free facial toner. Removes impurities and tightens pores for a clearer complexion.",
         "price": "$28.00",
-        "benefits": ["Balances skin pH", "Tightens pores", "Removes impurities"]
+        "benefits": ["Balances skin pH", "Tightens pores", "Removes impurities"],
+        "reviews": [
+            {
+                "reviewer": "Charlotte Evans",
+                "rating": 5,
+                "comment": "This toner is a must-have in my skincare routine. It’s refreshing and leaves my skin feeling so clean and smooth. I’ve noticed my pores look smaller, and it doesn’t dry out my skin."
+            },
+            {
+                "reviewer": "William King",
+                "rating": 4,
+                "comment": "A great toner for everyday use. It’s gentle and does a good job at removing any leftover makeup. My skin feels balanced after using it."
+            }
+        ]
     },
     {
         "id": 8,
@@ -69,7 +153,19 @@
         "image": "https://cdn.pixabay.com/photo/2021/11/24/23/19/bathroom-6822245_1280.jpg",
         "description": "Cleanse and strengthen your hair with our nourishing shampoo. Infused with natural oils to promote healthy, shiny locks.",
         "price": "$22.00",
-        "benefits": ["Strengthens hair", "Adds shine", "Sulfate-free formula"]
+        "benefits": ["Strengthens hair", "Adds shine", "Sulfate-free formula"],
+        "reviews": [
+            {
+                "reviewer": "Daniel Hall",
+                "rating": 5,
+                "comment": "This shampoo has been a game-changer for my hair! It feels stronger and looks shinier than ever. I love that it’s sulfate-free and gentle enough for daily use."
+            },
+            {
+                "reviewer": "Ella Harris",
+                "rating": 4,
+                "comment": "My hair feels softer and more manageable after using this. The scent is lovely, and it’s great for someone like me with sensitive scalp issues."
+            }
+        ]
     },
     {
         "id": 9,
@@ -78,7 +174,19 @@
         "image": "https://cdn.pixabay.com/photo/2022/07/04/23/59/jade-7302074_1280.jpg",
         "description": "Experience the soothing benefits of our Jade Roller, designed to enhance blood circulation and reduce puffiness for a radiant glow.",
         "price": "$75.00",
-        "benefits": ["Comprehensive daily care", "Suitable for all skin types", "Travel-friendly sizes"]
+        "benefits": ["Enhances blood circulation", "Reduces puffiness", "Improves skin texture"],
+        "reviews": [
+            {
+                "reviewer": "Lily Wright",
+                "rating": 5,
+                "comment": "I love using this Jade Roller as part of my morning routine. It feels so soothing and helps reduce puffiness around my eyes. My skin has a healthy glow after using it."
+            },
+            {
+                "reviewer": "Ethan Scott",
+                "rating": 4,
+                "comment": "This roller is a great addition to my skincare routine. It’s relaxing to use, and I’ve noticed an improvement in my skin texture. It’s a bit pricey, but the quality is excellent."
+            }
+        ]
     },
     {
         "id": 10,
@@ -87,7 +195,19 @@
         "image": "https://cdn.pixabay.com/photo/2019/05/19/07/46/shampoo-4213395_1280.jpg",
         "description": "Deep clean your scalp with our clarifying shampoo. Removes buildup and leaves your hair feeling refreshed.",
         "price": "$24.00",
-        "benefits": ["Deep cleaning", "Removes buildup", "Safe for color-treated hair"]
+        "benefits": ["Deep cleaning", "Removes buildup", "Safe for color-treated hair"],
+        "reviews": [
+            {
+                "reviewer": "Zoe Adams",
+                "rating": 5,
+                "comment": "This shampoo has made such a difference in my hair care routine! My scalp feels cleaner, and it’s great for removing buildup from styling products. Perfect for occasional deep cleaning."
+            },
+            {
+                "reviewer": "Jack Roberts",
+                "rating": 4,
+                "comment": "I like how it deeply cleanses without stripping my hair of moisture. My hair feels fresh and light after using it. I’ll definitely keep using this."
+            }
+        ]
     },
     {
         "id": 11,
@@ -96,7 +216,19 @@
         "image": "https://cdn.pixabay.com/photo/2015/08/25/03/51/toner-906142_1280.jpg",
         "description": "Achieve a radiant complexion with our brightening toner. Formulated to reduce dark spots and uneven skin tone.",
         "price": "$30.00",
-        "benefits": ["Brightens skin", "Evens skin tone", "Gentle formula"]
+        "benefits": ["Brightens skin", "Evens skin tone", "Gentle formula"],
+        "reviews": [
+            {
+                "reviewer": "Chloe Watson",
+                "rating": 5,
+                "comment": "This toner has significantly brightened my complexion. It’s gentle yet effective, and I’ve noticed a visible reduction in dark spots. Highly recommend!"
+            },
+            {
+                "reviewer": "Benjamin Walker",
+                "rating": 4,
+                "comment": "I’ve been using this toner for a few weeks, and my skin tone looks more even. It’s lightweight and absorbs quickly. It’s a great addition to my skincare routine."
+            }
+        ]
     },
     {
         "id": 12,
@@ -105,7 +237,19 @@
         "image": "https://cdn.pixabay.com/photo/2023/12/04/15/14/bottle-8429706_1280.jpg",
         "description": "Nourish your hair with our herbal shampoo, enriched with botanical extracts for healthier hair.",
         "price": "$19.00",
-        "benefits": ["Botanical ingredients", "Restores shine", "Strengthens roots"]
+        "benefits": ["Botanical ingredients", "Restores shine", "Strengthens roots"],
+        "reviews": [
+            {
+                "reviewer": "Grace Young",
+                "rating": 5,
+                "comment": "This herbal shampoo is amazing! My hair feels softer and healthier after every wash. The natural scent is a bonus. It’s now my go-to shampoo."
+            },
+            {
+                "reviewer": "Michael Turner",
+                "rating": 4,
+                "comment": "I like how gentle this shampoo is on my hair. It lathers well and leaves my scalp feeling clean. It’s a great value for the price."
+            }
+        ]
     },
     {
         "id": 13,
@@ -114,7 +258,19 @@
         "image": "https://cdn.pixabay.com/photo/2017/09/28/06/50/oil-discharge-2794477_1280.jpg",
         "description": "Restore and replenish your hair with our gentle hair mask. Provides intense hydration and reduces frizz.",
         "price": "$35.00",
-        "benefits": ["Deep hydration", "Reduces frizz", "Restores shine"]
+        "benefits": ["Deep hydration", "Reduces frizz", "Restores shine"],
+        "reviews": [
+            {
+                "reviewer": "Hannah Wright",
+                "rating": 5,
+                "comment": "This hair mask is a lifesaver for my dry, frizzy hair. It leaves my hair feeling so soft and manageable. I use it once a week, and the results are fantastic."
+            },
+            {
+                "reviewer": "Matthew Carter",
+                "rating": 4,
+                "comment": "The mask works well for reducing frizz and adding shine to my hair. It’s very hydrating and smells great. I just wish the jar was a bit larger."
+            }
+        ]
     },
     {
         "id": 14,
@@ -123,24 +279,64 @@
         "image": "https://cdn.pixabay.com/photo/2019/06/30/10/02/soap-4307709_1280.jpg",
         "description": "Start your day with the refreshing scent of our herbal body wash. Cleanses and revitalizes your skin naturally.",
         "price": "$18.00",
-        "benefits": ["Gentle cleansing", "Natural ingredients", "Moisturizes skin"]
-    },
-    {
-        "id": 15,
-        "name": "Repairing Night Cream",
-        "collection": "daily-essentials",
-        "image": "https://cdn.pixabay.com/photo/2018/06/25/13/00/cream-3496778_1280.jpg",
-        "description": "Wake up to healthier skin with our repairing night cream. Designed to nourish and repair your skin as you sleep.",
-        "price": "$40.00",
-        "benefits": ["Nourishes skin", "Repairs overnight", "Non-greasy"]
-    },
-    {
-        "id": 16,
-        "name": "Vitamin C Serum",
-        "collection": "daily-essentials",
-        "image": "https://cdn.pixabay.com/photo/2018/02/19/10/20/cosmetic-oil-3164684_1280.jpg",
-        "description": "Brighten your skin and reduce the appearance of dark spots with our potent vitamin C serum.",
-        "price": "$55.00",
-        "benefits": ["Brightens complexion", "Reduces dark spots", "Antioxidant-rich"]
-    }
-]
+        "benefits": ["Gentle cleansing", "Natural ingredients", "Moisturizes skin"],
+        "reviews": [
+            {
+                "reviewer": "Harper Bell",
+                "rating": 5,
+                "comment": "I absolutely love this body wash! It leaves my skin feeling clean and moisturized without any residue. The herbal scent is so refreshing and energizing."
+            },
+            {
+                "reviewer": "Alexander Davis",
+                "rating": 4,
+                "comment": "This body wash is great for daily use. It’s gentle on my skin and perfect"
+            }
+        ]
+        },
+
+
+        {
+            "id": 15,
+            "name": "Repairing Night Cream",
+            "collection": "daily-essentials",
+            "image": "https://cdn.pixabay.com/photo/2018/06/25/13/00/cream-3496778_1280.jpg",
+            "description": "Wake up to healthier skin with our repairing night cream. Designed to nourish and repair your skin as you sleep.",
+            "price": "$40.00",
+            "benefits": ["Nourishes skin", "Repairs overnight", "Non-greasy"],
+            "reviews": [
+                {
+                    "reviewer": "Alexa Green",
+                    "rating": 5,
+                    "comment": "This night cream has been a game-changer for my skin. I wake up every morning with hydrated, plump, and glowing skin. It has significantly lightened my acne scars and improved my skin texture over time. The non-greasy formula is perfect for someone like me with combination skin."
+                },
+                {
+                    "reviewer": "Serena White",
+                    "rating": 2,
+                    "comment": "Unfortunately, this cream didn’t work well for my sensitive skin. It caused redness and irritation after a few nights of use. While it feels nice initially, the fragrance is too strong for my liking. I had to discontinue using it."
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "name": "Vitamin C Serum",
+            "collection": "daily-essentials",
+            "image": "https://cdn.pixabay.com/photo/2018/02/19/10/20/cosmetic-oil-3164684_1280.jpg",
+            "description": "Brighten your skin and reduce the appearance of dark spots with our potent vitamin C serum.",
+            "price": "$55.00",
+            "benefits": ["Brightens complexion", "Reduces dark spots", "Antioxidant-rich"],
+            "reviews": [
+                {
+                    "reviewer": "Anushri Patel",
+                    "rating": 5,
+                    "comment": "The Vitamin C Serum is by far the best I’ve used! My dark spots have lightened visibly within three weeks of use. The serum absorbs quickly, and my skin looks radiant and healthier. I also appreciate the antioxidant properties that keep my skin protected throughout the day."
+                },
+                {
+                    "reviewer": "Edward Jones",
+                    "rating": 3,
+                    "comment": "While the serum does brighten my skin slightly, I haven’t noticed significant improvement in my dark spots. It’s a bit sticky, which makes it hard to layer with other products. For the price, I expected better results."
+                }
+            ]
+        }
+    ]
+    
+        

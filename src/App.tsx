@@ -11,6 +11,7 @@ import { ProductDetails } from './components/home/ProductDetails';
 import { CartProvider } from './components/cart/CartContext';
 import { CartPage } from './components/cart/CartPage';
 import { ProductsByCollection } from './components/home/ProductsBycollection';
+import { CartOverlay } from './components/cart/CartOverlay';
 
 function App() {
   const location = useLocation();
@@ -19,23 +20,25 @@ function App() {
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
 
   return (
-    <CartProvider>
+    <div>
+      {/* Cart Overlay */}
+      <CartOverlay />
+
       <div className="min-h-screen bg-neutral-50 text-black flex relative">
         {/* Left Content Section */}
         <div className="w-full p-5">
           <Header />
+
           <main>
             <Routes>
-              <Route path="/" element={<BrandStory />} />
+              <Route path="/" element={<HeroBanner />} />
               <Route path="/product/:id" element={<ProductDetails />} />
               <Route path="/collections" element={<FeaturedCollections />} />
               <Route path="/about" element={<BrandStory />} />
               <Route path="/shop" element={<ProductPage />} />
               <Route path="/contactus" element={<ContactUs />} />
-              <Route path="/" element={<HeroBanner />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
-              <Route path="/product/:id" element={<ProductDetails />} />
             </Routes>
           </main>
         </div>
@@ -61,15 +64,17 @@ function App() {
           </div>
         )}
       </div>
-    </CartProvider>
+    </div>
   );
 }
 
 function AppWrapper() {
   return (
-    <Router>
-      <App />
-    </Router>
+    <CartProvider>
+      <Router>
+        <App />
+      </Router>
+    </CartProvider>
   );
 }
 
