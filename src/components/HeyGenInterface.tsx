@@ -9,7 +9,7 @@ import productData from '../components/products.json';
 export const HeyGenInterface: React.FC = () => {
   const [avatar, setAvatar] = useState<StreamingAvatar | null>(null);
   const [sessionData, setSessionData] = useState<any>(null);
-  const [userInput, setUserInput] = useState<string>('');
+  const [isVideoVisible, setIsVideoVisible] = useState<boolean>(true);
   const [status, setStatus] = useState<string[]>([]);
   const [avatarResponse, setAvatarResponse] = useState<string>('');
   const [aggregatedMessage, setAggregatedMessage] = useState<string>('');
@@ -18,6 +18,8 @@ export const HeyGenInterface: React.FC = () => {
   const [dialogRoute, setDialogRoute] = useState<string | null>(null);
   const [isListening, setIsListening] = useState<boolean>(false);
   const [productPreview, setProductPreview] = useState<{ name: string; description: string; image: string } | null>(null);
+  const [isMicOn, setIsMicOn] = useState<boolean>(true);
+
 
   const [products, setProducts] = useState([]);
 
@@ -98,6 +100,9 @@ export const HeyGenInterface: React.FC = () => {
     const timestamp = new Date().toLocaleTimeString();
     setStatus((prev) => [...prev, `[${timestamp}] ${message}`]);
     console.log(`[Debug: ${timestamp}] ${message}`);
+  };
+  const toggleMic = () => {
+    setIsMicOn(!isMicOn);
   };
 
   const fetchAccessToken = async (): Promise<string> => {
@@ -301,6 +306,10 @@ export const HeyGenInterface: React.FC = () => {
   
     recognition.start();
   };
+
+  const toggleVideoVisibility = () => {
+    setIsVideoVisible(!isVideoVisible);
+  };
   
   const handleDialogCancel = () => {
     setDialogOpen(false);
@@ -309,13 +318,10 @@ export const HeyGenInterface: React.FC = () => {
 
   const renderAggregatedMessages = () => {
     if (!aggregatedMessage.trim()) return null;
-
-    const cleanedMessage = cleanText(aggregatedMessage, replacements);
-
     return (
       <div className="mt-6 p-4 bg-neutral-100 border border-neutral-300 rounded-lg">
         <h2 className="text-lg font-bold text-neutral-800">Conversation History</h2>
-        <p className="text-neutral-600 whitespace-pre-wrap">{cleanedMessage}</p>
+        <p className="text-neutral-600 whitespace-pre-wrap">{aggregatedMessage}</p>
       </div>
     );
   };
@@ -353,89 +359,79 @@ export const HeyGenInterface: React.FC = () => {
   }, [avatar, sessionData]);
   return (
     <div className="max-w-7xl mx-auto p-8 bg-gray-50 shadow-lg rounded-lg mt-10 space-y-6">
-      <h2 className="text-4xl font-bold text-center text-gray-800 font-serif" aria-label="Skincare Companion Title">Meet Your Skincare Companion</h2>
-      <div className="p-4 bg-white shadow-md rounded-lg">
-        <video
-          ref={videoRef}
-          className="w-full border border-gray-300 rounded-lg shadow-md max-h-[300px]"
-          autoPlay
-          aria-label="Video feed"
-        ></video>
-      </div>
+      <h2 className="text-4xl font-bold text-center text-gray-800 font-serif">Meet Your Skincare Companion</h2>
+
+      {/* Draggable and Resizable Video Container */}
+      {isVideoVisible && (
+        <div
+          className={`w-[320px] h-[240px] bg-white border border-gray-300 shadow-lg rounded-lg overflow-hidden ${isVideoVisible ? '' : 'hidden'}`}
+        >            <video
+              ref={videoRef}
+              className="w-full h-full object-cover"
+              autoPlay
+              aria-label="Video feed"
+            ></video>
+          </div>
+      )}
+
+      {/* Session Controls */}
       <div className="flex justify-center space-x-4">
         <button
           onClick={initializeAvatarSession}
           className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
-          aria-label="Start Avatar Session"
         >
           Start Session
         </button>
         <button
           onClick={terminateAvatarSession}
           className="px-6 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition font-medium"
-          aria-label="End Avatar Session"
         >
           End Session
         </button>
       </div>
-      <div className="flex justify-center">
-        <button
-          onClick={handleVoiceInput}
-          className={`px-6 py-3 ${isListening ? 'bg-gray-400' : 'bg-yellow-500'} text-white rounded-lg hover:bg-yellow-600 transition font-medium`}
-          aria-label={isListening ? 'Listening Mode' : 'Voice Input Button'}
-        >
-          {isListening ? 'Listening...' : 'Use Voice Input'}
-        </button>
-      </div>
+      <button
+            onClick={handleVoiceInput}
+            className="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-medium flex items-center space-x-2"
+          >
+            {isMicOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}<span>{isMicOn ? 'Mic On' : 'Mic Off'}</span>
+          </button>
+      {/* Conversation Output */}
       <div className="p-4 bg-white shadow-md rounded-lg">
-        <h3 className="font-semibold text-gray-700 text-lg mb-2" aria-label="Conversation Output Header">Conversation Output</h3>
-        <div 
-          className="h-48 overflow-y-auto bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700"
-          role="region"
-          aria-live="polite"
-          aria-label="Conversation Output Region"
-        >
+        <h3 className="font-semibold text-gray-700 text-lg mb-2">Conversation Output</h3>
+        <div className="h-48 overflow-y-auto bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700">
           {aggregatedMessage || 'No conversation output yet.'}
         </div>
       </div>
-      <div>
-        {/* Modal for Product Preview */}
-        {dialogOpen && productPreview && (
-          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50" aria-label="Product Preview Modal">
-            <div className="bg-white p-6 rounded-lg shadow-lg space-y-4 w-96">
-              {/* Product Image */}
-              <div className="w-full h-48 flex justify-center items-center overflow-hidden">
-                <img
-                  src={productPreview.image}
-                  alt={productPreview.name}
-                  className="object-cover h-full w-full rounded-lg"
-                />
-              </div>
-              {/* Product Title */}
-              <h3 className="text-2xl font-bold text-gray-800" aria-label="Product Name">{productPreview.name}</h3>
-              {/* Product Price */}
-              <p className="text-lg text-gray-600 font-medium" aria-label="Product Price">${productPreview.price}</p>
-              {/* Modal Actions */}
-              <div className="flex justify-end space-x-4">
-                <button
-                  onClick={handleDialogCancel}
-                  className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition"
-                  aria-label="Cancel Preview"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleDialogConfirm}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                  aria-label="Confirm Preview"
-                >
-                  Confirm
-                </button>
-              </div>
+
+      {/* Product Preview Modal */}
+      {dialogOpen && productPreview && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg space-y-4 w-96">
+            <div className="w-full h-48 flex justify-center items-center overflow-hidden">
+              <img
+                src={productPreview.image}
+                alt={productPreview.name}
+                className="object-cover h-full w-full rounded-lg"
+              />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-800">{productPreview.name}</h3>
+            <div className="flex justify-end space-x-4">
+              <button
+                onClick={handleDialogCancel}
+                className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDialogConfirm}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+              >
+                Confirm
+              </button>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
-  )
-}
+  );
+};
