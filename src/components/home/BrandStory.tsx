@@ -37,13 +37,14 @@ export function BrandStory() {
         </div>
 
         {/* Image Section */}
-        <div className="mt-16">
+        <div className="mt-8">
           <img
-            src="https://as1.ftcdn.net/v2/jpg/03/27/64/26/1000_F_327642682_YobmH8NDkMbyyJBTCfR7MzH1wZ9G2IdQ.jpg"
+            src="https://cdn.pixabay.com/photo/2022/12/31/13/11/fruits-7688632_1280.jpg"
             alt="Clean beauty representation"
-            className="w-full rounded-lg shadow-md"
+            className="w-full h-80 object-cover rounded-lg shadow-md"
           />
         </div>
+
         <br></br>
 
         {/* Features Section */}

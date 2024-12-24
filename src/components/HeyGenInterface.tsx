@@ -319,7 +319,7 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
     };
   }, [avatar, sessionData]);
   return (
-    <div>
+    <>
       {/* Loader */}
       {isLoading && (
         <div className="fixed inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50">
@@ -327,12 +327,12 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
         </div>
       )}
   
-      <div className="relative mx-auto p-4">
+      {/* <div className="relative mx-auto p-4"> */}
         {/* Video */}
         {isVideoVisible && (
           <video
             ref={videoRef}
-            className="w-full max-w-[240px] aspect-[9/16] rounded-lg shadow-lg object-cover mx-auto"
+            className="w-full aspect-[9/16] rounded-lg shadow-lg object-cover mx-auto"
             autoPlay
             aria-label="Video feed"
           />
@@ -418,7 +418,7 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
             </div>
           </Modal>
         )}
-      </div>
-    </div>
+      </>
+    // </div>
   );
 };  

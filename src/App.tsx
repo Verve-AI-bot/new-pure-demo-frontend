@@ -9,7 +9,7 @@ import { ContactUs } from './components/home/ContactUs';
 import { ProductDetails } from './components/home/ProductDetails';
 import { CartProvider } from './components/cart/CartContext';
 import { CartPage } from './components/cart/CartPage';
-import { ProductsBycollection } from "@/components/home/ProductsBycollection";
+import { ProductsBycollection } from './components/home/ProductsBycollection';
 import { CartOverlay } from './components/cart/CartOverlay';
 import Draggable from 'react-draggable';
 import { Wand } from 'lucide-react';
