@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Header } from './components/layout/Header';
-import { HeroBanner } from './components/home/HeroBanner';
 import { FeaturedCollections } from './components/home/FeaturedCollections';
 import { BrandStory } from './components/home/BrandStory';
 import { HeyGenInterface } from './components/HeyGenInterface';
@@ -12,11 +11,8 @@ import { CartProvider } from './components/cart/CartContext';
 import { CartPage } from './components/cart/CartPage';
 import { ProductsBycollection } from "@/components/home/ProductsBycollection";
 import { CartOverlay } from './components/cart/CartOverlay';
-import Draggable from 'react-draggable'
+import Draggable from 'react-draggable';
 import { Wand } from 'lucide-react';
-import GlobalDialog from './components/layout/GlobalDialog';
-import { DialogProvider } from './components/layout/DialogContext';
-
 
 function App() {
   const location = useLocation();
@@ -28,7 +24,6 @@ function App() {
     <div>
       {/* Cart Overlay */}
       <CartOverlay />
-
 
       <div className="min-h-screen bg-neutral-50 text-black flex relative">
         {/* Left Content Section */}
@@ -61,11 +56,10 @@ function App() {
         {isOverlayVisible && (
           <Draggable>
             <div className="fixed top-5 right-5 bg-white p-4 rounded-lg shadow-lg z-50 w-96 h-auto">
-              <HeyGenInterface />
+              <HeyGenInterface onClose={() => setIsOverlayVisible(false)} />
             </div>
           </Draggable>
         )}
-
       </div>
     </div>
   );
@@ -74,11 +68,9 @@ function App() {
 function AppWrapper() {
   return (
     <CartProvider>
-
-          <Router>
-            <App />
-          </Router>
-
+      <Router>
+        <App />
+      </Router>
     </CartProvider>
   );
 }
