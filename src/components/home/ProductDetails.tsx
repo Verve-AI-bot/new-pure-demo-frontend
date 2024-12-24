@@ -16,6 +16,7 @@ type Product = {
   description: string;
   price: string;
   benefits: string[];
+  ingredients: string[]; // Add ingredients to the Product type
   reviews: ProductReview[]; // Add reviews to the Product type
 };
 
@@ -44,10 +45,23 @@ export const ProductDetails: React.FC = () => {
               <li key={index}>{benefit}</li>
             ))}
           </ul>
+          <div>
+            <h3 className="text-xl font-semibold text-neutral-800 mb-2">Key Ingredients</h3>
+            <div className="flex flex-wrap gap-2">
+              {product.ingredients.map((ingredient, index) => (
+                <span
+                  key={index}
+                  className="bg-neutral-100 px-3 py-1 rounded-full text-sm text-neutral-600 shadow"
+                >
+                  {ingredient}
+                </span>
+              ))}
+            </div>
+          </div>
           <p className="text-xl font-bold text-neutral-800">Price: {product.price}</p>
           <button
             onClick={() =>
-              addToCart({ id: product.id, name: product.name, price: product.price, quantity: 1 })
+              addToCart({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image })
             }
             className="bg-black text-white py-2 px-6 rounded-lg hover:bg-neutral-800 transition"
           >

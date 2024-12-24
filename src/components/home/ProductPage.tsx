@@ -43,7 +43,7 @@ export function ProductPage() {
                 <button
                   onClick={(e) => {
                     e.stopPropagation(); // Prevent triggering the parent click
-                    addToCart({ id: product.id, name: product.name, price: product.price, quantity: 1 });
+                    addToCart({ id: product.id, name: product.name, price: product.price, quantity: 1,image: product.image });
                   }}
                   className="bg-black text-white py-2 px-6 rounded-lg hover:bg-neutral-800 transition"
                 >

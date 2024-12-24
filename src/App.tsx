@@ -10,8 +10,13 @@ import { ContactUs } from './components/home/ContactUs';
 import { ProductDetails } from './components/home/ProductDetails';
 import { CartProvider } from './components/cart/CartContext';
 import { CartPage } from './components/cart/CartPage';
-import { ProductsByCollection } from './components/home/ProductsBycollection';
+import { ProductsBycollection } from "@/components/home/ProductsBycollection";
 import { CartOverlay } from './components/cart/CartOverlay';
+import Draggable from 'react-draggable'
+import { Wand } from 'lucide-react';
+import GlobalDialog from './components/layout/GlobalDialog';
+import { DialogProvider } from './components/layout/DialogContext';
+
 
 function App() {
   const location = useLocation();
@@ -24,6 +29,7 @@ function App() {
       {/* Cart Overlay */}
       <CartOverlay />
 
+
       <div className="min-h-screen bg-neutral-50 text-black flex relative">
         {/* Left Content Section */}
         <div className="w-full p-5">
@@ -31,38 +37,35 @@ function App() {
 
           <main>
             <Routes>
-              <Route path="/" element={<HeroBanner />} />
+              <Route path="/" element={<BrandStory />} />
               <Route path="/product/:id" element={<ProductDetails />} />
               <Route path="/collections" element={<FeaturedCollections />} />
               <Route path="/about" element={<BrandStory />} />
               <Route path="/shop" element={<ProductPage />} />
               <Route path="/contactus" element={<ContactUs />} />
               <Route path="/cart" element={<CartPage />} />
-              <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
+              <Route path="/collections/:collectionId" element={<ProductsBycollection />} />
             </Routes>
           </main>
         </div>
 
         {/* Toggle Overlay Button */}
         <button
-          className="fixed bottom-5 right-5 bg-blue-600 text-white py-2 px-4 rounded-full shadow-lg hover:bg-blue-800 transition"
+          className="fixed bottom-5 right-5 bg-blue-300 text-black p-4 rounded-full shadow-lg hover:bg-blue-400 transition"
           onClick={() => setIsOverlayVisible(!isOverlayVisible)}
         >
-          {isOverlayVisible ? 'Close HeyGen' : 'Open HeyGen'}
+          <Wand className="h-6 w-6" />
         </button>
 
         {/* HeyGenInterface Overlay */}
         {isOverlayVisible && (
-          <div className="fixed top-5 right-5 bg-white p-4 rounded-lg shadow-lg z-50 w-96 h-auto">
-            <HeyGenInterface />
-            <button
-              className="absolute top-2 right-2 text-gray-600 hover:text-gray-900 transition"
-              onClick={() => setIsOverlayVisible(false)}
-            >
-              ✖
-            </button>
-          </div>
+          <Draggable>
+            <div className="fixed top-5 right-5 bg-white p-4 rounded-lg shadow-lg z-50 w-96 h-auto">
+              <HeyGenInterface />
+            </div>
+          </Draggable>
         )}
+
       </div>
     </div>
   );
@@ -71,9 +74,11 @@ function App() {
 function AppWrapper() {
   return (
     <CartProvider>
-      <Router>
-        <App />
-      </Router>
+
+          <Router>
+            <App />
+          </Router>
+
     </CartProvider>
   );
 }

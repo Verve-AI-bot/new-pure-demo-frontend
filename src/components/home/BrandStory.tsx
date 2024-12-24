@@ -30,11 +30,21 @@ export function BrandStory() {
         <div className="max-w-3xl mx-auto text-center mb-16">
           <h2 className="text-3xl font-serif mb-6">Our Commitment to Clean Beauty</h2>
           <p className="text-neutral-600 leading-relaxed">
-            At our core, we believe in skincare that’s effective, ethical, and empowering. Our mission is 
-            to redefine beauty by crafting products that deliver real results while staying true to our 
+            At our core, we believe in skincare that’s effective, ethical, and empowering. Our mission is
+            to redefine beauty by crafting products that deliver real results while staying true to our
             values of sustainability, transparency, and innovation.
           </p>
         </div>
+
+        {/* Image Section */}
+        <div className="mt-16">
+          <img
+            src="https://as1.ftcdn.net/v2/jpg/03/27/64/26/1000_F_327642682_YobmH8NDkMbyyJBTCfR7MzH1wZ9G2IdQ.jpg"
+            alt="Clean beauty representation"
+            className="w-full rounded-lg shadow-md"
+          />
+        </div>
+        <br></br>
 
         {/* Features Section */}
         <div className="grid md:grid-cols-3 gap-12">
@@ -48,22 +58,20 @@ export function BrandStory() {
             </div>
           ))}
         </div>
-
-        {/* Image Section */}
-        <div className="mt-16">
-          <img 
-            src="https://images.unsplash.com/photo-1641188425638-14297876852e?q=80&w=3272&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" 
-            alt="Clean beauty representation" 
-            className="w-full rounded-lg shadow-md"
-          />
+        <div className="text-center mt-6">
+          <a
+            href="/shop"
+            className="px-6 py-3 bg-black text-white rounded-lg text-sm font-medium hover:bg-neutral-800 transition"
+          >
+            Shop Now
+          </a>
         </div>
-
         {/* Additional Content Section */}
         <div className="mt-16 max-w-4xl mx-auto text-center">
           <h3 className="text-2xl font-serif mb-4">What Makes Us Different?</h3>
           <p className="text-neutral-600 leading-relaxed mb-8">
-            Our journey began with a simple idea: to create skincare products that truly care for your skin 
-            and the planet. From ethical sourcing to recyclable packaging, we’re paving the way for a more 
+            Our journey began with a simple idea: to create skincare products that truly care for your skin
+            and the planet. From ethical sourcing to recyclable packaging, we’re paving the way for a more
             conscious approach to beauty.
           </p>
           <div className="grid md:grid-cols-2 gap-8">
@@ -77,7 +85,7 @@ export function BrandStory() {
             <div>
               <h4 className="text-lg font-medium mb-2">Transparency You Can Trust</h4>
               <p className="text-neutral-600 leading-relaxed">
-                Every ingredient in our products is disclosed, ensuring complete transparency. We believe in 
+                Every ingredient in our products is disclosed, ensuring complete transparency. We believe in
                 empowering our customers with knowledge, so you know exactly what you’re putting on your skin.
               </p>
             </div>
@@ -89,14 +97,14 @@ export function BrandStory() {
         <div className="text-center mt-16">
           <h4 className="text-xl font-medium mb-4">Ready to Transform Your Skincare Routine?</h4>
           <p className="text-neutral-600 leading-relaxed mb-6">
-            Discover our thoughtfully crafted products and join us on the journey to clean, effective, and 
+            Discover our thoughtfully crafted products and join us on the journey to clean, effective, and
             sustainable beauty.
           </p>
           <a
             href="/shop"
             className="px-6 py-3 bg-black text-white rounded-lg text-sm font-medium hover:bg-neutral-800 transition"
           >
-            Shop Now
+            Let's Get Started
           </a>
         </div>
       </div>

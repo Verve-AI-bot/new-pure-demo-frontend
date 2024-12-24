@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import products from '../products.json';
 
-export const ProductsByCollection: React.FC = () => {
+export const ProductsBycollection: React.FC = () => {
   const { collectionId } = useParams<{ collectionId: string }>();
   const navigate = useNavigate();
 

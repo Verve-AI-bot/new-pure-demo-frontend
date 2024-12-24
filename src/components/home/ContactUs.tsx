@@ -62,11 +62,15 @@ export function ContactUs() {
               </li>
             </ul>
 
-            {/* Map Placeholder */}
+            {/* Return Policy Section */}
             <div className="mt-8">
-              <div className="w-full h-64 bg-neutral-200 rounded-lg flex items-center justify-center">
-                <p className="text-neutral-500">Map Placeholder</p>
-              </div>
+              <h3 className="text-xl font-medium mb-4">Return Policy</h3>
+              <p className="text-neutral-600 leading-relaxed">
+                Your satisfaction is our priority. If you are not completely satisfied with your purchase, 
+                we accept returns within 30 days of receipt for a full refund or exchange. Please ensure the 
+                product is unused and in its original packaging. For assistance, contact our support team at 
+                <a href="mailto:support@purebeauty.com" className="text-blue-500 hover:underline"> support@purebeauty.com</a>.
+              </p>
             </div>
           </div>
         </div>

@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import StreamingAvatar, { AvatarQuality, StreamingEvents, TaskType } from '@heygen/streaming-avatar';
+import StreamingAvatar, { AvatarQuality, StreamingEvents, TaskType, VoiceEmotion } from '@heygen/streaming-avatar';
 import { useNavigate } from 'react-router-dom';
 import { Mic, MicOff } from 'lucide-react';
 import productData from '../components/products.json';
+import Modal from 'react-modal';
 
+Modal.setAppElement('#root'); // Set the root app element for accessibility
 
 
 export const HeyGenInterface: React.FC = () => {
@@ -20,14 +22,11 @@ export const HeyGenInterface: React.FC = () => {
   const [productPreview, setProductPreview] = useState<{ name: string; description: string; image: string } | null>(null);
   const [isMicOn, setIsMicOn] = useState<boolean>(true);
 
-
-  const [products, setProducts] = useState([]);
+  const [productRecommendations, setProductRecommendations] = useState<{ id: number; name: string; description: string; image: string }[]>([]);
 
   const getProductDetails = (keyword: string) => {
     const normalizedKeyword = keyword.toLowerCase().trim();
     const product = productData.find((p) => p.name.toLowerCase() === normalizedKeyword);
-    console.log('Matching Keyword:', normalizedKeyword);
-    console.log('Matched Product:', product);
     return product || null;
   };
   
@@ -38,22 +37,33 @@ export const HeyGenInterface: React.FC = () => {
 
   const navigate = useNavigate();
 
-  const keywordActions: Record<string, string> = {
-    'hydration serum': '/product/1',
-    'glow boost serum': '/product/2',
-    'soothing face mask': '/product/4',
-    'eye cream': '/product/3',
-    'daily moisturizer': '/product/5',
-    'exfoliating scrub': '/product/6',
-  };
+
+  const keywordActions: Record<string, string> = productData.reduce((actions, product) => {
+    const normalizedName = product.name.toLowerCase().trim(); // Normalize product name for consistent matching
+    actions[normalizedName] = `/product/${product.id}`; // Map product name to its route
+    return actions;
+  }, {} as Record<string, string>);
+  
+  
 
   const replacements = {
     'Hyd\\s*ration\\s*Serum': 'Hydration Serum',
     'Glow\\s*Boost\\s*Serum': 'Glow Boost Serum',
+    'Re\\s*juven\\s*ating\\s*Eye\\s*Cream': 'Rejuvenating Eye Cream',
     'So\\s*othing\\s*Face\\s*Mask': 'Soothing Face Mask',
     'Daily\\s*Moist\\s*ur\\s*izer': 'Daily Moisturizer',
     'Ex\\s*fol\\s*iating\\s*Scr\\s*ub': 'Exfoliating Scrub',
+    'Refresh\\s*ing\\s*Facial\\s*Ton\\s*er': 'Refreshing Facial Toner',
+    'Vitamin\\s*C\\s*Serum': 'Vitamin C Serum',
+    'Bright\\s*ening\\s*Ton\\s*er': 'Brightening Toner',
+    'Repair\\s*ing\\s*Night\\s*Cream': 'Repairing Night Cream',
+    'Nour\\s*ishing\\s*Shampoo': 'Nourishing Shampoo',
+    'Clar\\s*ifying\\s*Shampoo': 'Clarifying Shampoo',
+    'Gentle\\s*Hair\\s*Mask': 'Gentle Hair Mask',
+    'Herbal\\s*Shampoo': 'Herbal Shampoo',
+    'Jade\\s*Roller': 'Jade Roller',
   };
+  
 
   const cleanText = (text: string, replacements: Record<string, string>) => {
     let cleanedText = text;
@@ -77,34 +87,62 @@ export const HeyGenInterface: React.FC = () => {
     // First, clean the text using replacements
     const cleanedText = cleanText(text, replacements);
     const lowercasedText = cleanedText.toLowerCase();
-    console.log('Normalized and Cleaned Text:', lowercasedText);
-
+  
+    const matchedProducts: any[] = []; // Array to accumulate matched products
+  
     Object.keys(keywordActions).forEach((keyword) => {
       const regex = new RegExp(`\\b${keyword}\\b`, 'i');
       const isMatch = regex.test(lowercasedText);
-
+  
       console.log(`Checking Keyword: "${keyword}" - Match Found: ${isMatch}`);
-
+  
       if (isMatch) {
         const productDetails = getProductDetails(keyword);
         if (productDetails) {
-          setProductPreview(productDetails);
-          setDialogRoute(keywordActions[keyword]);
-          setDialogOpen(true);
+          matchedProducts.push(productDetails); // Add the matched product to the array
         }
       }
     });
+  
+    // Update state once with all matched products
+    if (matchedProducts.length > 0) {
+      setProductRecommendations(matchedProducts);
+      setDialogOpen(true);
+    }
   };
+  
 
   const updateStatus = (message: string) => {
     const timestamp = new Date().toLocaleTimeString();
     setStatus((prev) => [...prev, `[${timestamp}] ${message}`]);
     console.log(`[Debug: ${timestamp}] ${message}`);
   };
-  const toggleMic = () => {
-    setIsMicOn(!isMicOn);
+  const toggleMic = async () => {
+    if (!avatar) {
+      updateStatus('Avatar session is not active. Unable to toggle mic.');
+      return;
+    }
+  
+    try {
+      if (isMicOn) {
+        await avatar.closeVoiceChat();
+        updateStatus('Microphone turned off.');
+      } else {
+        await avatar.startVoiceChat();
+        updateStatus('Microphone turned on.');
+      }
+      setIsMicOn(!isMicOn);
+    } catch (error) {
+      updateStatus(`Error toggling microphone: ${String(error)}`);
+    }
+  };
+  const handleDialogOpen = () => {
+    setDialogOpen(true);
   };
 
+  const handleDialogClose = () => {
+    setDialogOpen(false);
+  };
   const fetchAccessToken = async (): Promise<string> => {
     const apiKey = import.meta.env.VITE_HEYGEN_API_KEY;
     if (!apiKey) {
@@ -142,8 +180,12 @@ export const HeyGenInterface: React.FC = () => {
   
       const session = await newAvatar.createStartAvatar({
         quality: AvatarQuality.Medium,
-        avatarName: '73c84e2b886940099c5793b085150f2f',
+        avatarName: 'Judy_Teacher_Standing_public',
         knowledgeId: '386047c1c8e24d8c93a6c3fea214c224',
+        voice:{
+          emotion: VoiceEmotion.FRIENDLY
+
+        }
       });
   
       setSessionData(session);
@@ -154,10 +196,8 @@ export const HeyGenInterface: React.FC = () => {
       newAvatar.on(StreamingEvents.STREAM_DISCONNECTED, handleStreamDisconnected);
   
       newAvatar.on(StreamingEvents.AVATAR_TALKING_MESSAGE, (message: any) => {
-        console.log('Avatar talking message:', message);
   
         const responseText = message?.detail?.message || 'No response text available';
-        updateStatus(`Avatar talking: ${responseText}`);
   
         // Normalize and aggregate the response
         const normalizedText = responseText.replace(/\s+/g, ' ').trim();
@@ -196,12 +236,24 @@ export const HeyGenInterface: React.FC = () => {
     if (event.detail && videoRef.current) {
       videoRef.current.srcObject = event.detail;
       videoRef.current.onloadedmetadata = () => {
-        videoRef.current?.play().catch((err) => updateStatus(`Error playing video: ${String(err)}`));
+        videoRef.current
+          ?.play()
+          .then(() => updateStatus('Video started playing.'))
+          .catch((err) => updateStatus(`Error playing video: ${String(err)}`));
       };
+  
+      // Start voice chat after stream is ready
+      if (avatar) {
+        avatar.startVoiceChat().then(() => {
+          updateStatus('Voice chat started automatically.');
+          setIsMicOn(true); // Ensure mic state reflects voice chat status
+        });
+      }
     } else {
       updateStatus('Stream is not available.');
     }
   };
+  
 
   const handleStreamDisconnected = () => {
     updateStatus('Avatar stream disconnected.');
@@ -261,13 +313,13 @@ export const HeyGenInterface: React.FC = () => {
   };
   
 
-  const handleDialogConfirm = () => {
-    if (dialogRoute) {
-      navigate(dialogRoute);
-      setAggregatedMessage("")
-      setDialogOpen(false);
-    }
+  const handleDialogConfirm = (productId: number) => {
+    const route = `/product/${productId}`; // Construct the route dynamically
+    navigate(route); // Use the `navigate` function to go to the product page
+    setAggregatedMessage(""); // Clear the aggregated message
+    setDialogOpen(false); // Close the modal
   };
+  
   const handleVoiceInput = () => {
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -358,80 +410,141 @@ export const HeyGenInterface: React.FC = () => {
     };
   }, [avatar, sessionData]);
   return (
-    <div className="max-w-7xl mx-auto p-8 bg-gray-50 shadow-lg rounded-lg mt-10 space-y-6">
-      <h2 className="text-4xl font-bold text-center text-gray-800 font-serif">Meet Your Skincare Companion</h2>
+<div className="relative mx-auto p-4">
+  {/* Video */}
+  {isVideoVisible && (
+    <video
+  ref={videoRef}
+  className="w-full max-w-[240px] aspect-[9/16] rounded-lg shadow-lg object-cover mx-auto"
+  autoPlay
+  aria-label="Video feed"
+/>
 
-      {/* Draggable and Resizable Video Container */}
-      {isVideoVisible && (
-        <div
-          className={`w-[320px] h-[240px] bg-white border border-gray-300 shadow-lg rounded-lg overflow-hidden ${isVideoVisible ? '' : 'hidden'}`}
-        >            <video
-              ref={videoRef}
-              className="w-full h-full object-cover"
-              autoPlay
-              aria-label="Video feed"
-            ></video>
-          </div>
-      )}
+  )}
 
-      {/* Session Controls */}
-      <div className="flex justify-center space-x-4">
-        <button
-          onClick={initializeAvatarSession}
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
-        >
-          Start Session
-        </button>
-        <button
-          onClick={terminateAvatarSession}
-          className="px-6 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition font-medium"
-        >
-          End Session
-        </button>
-      </div>
-      <button
-            onClick={handleVoiceInput}
-            className="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-medium flex items-center space-x-2"
-          >
-            {isMicOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}<span>{isMicOn ? 'Mic On' : 'Mic Off'}</span>
-          </button>
+  {/* End Session Button */}
+  {isVideoVisible && (
+    <button
+      onClick={terminateAvatarSession}
+      className="absolute top-2 right-4 bg-gray-100 text-gray-800 p-2 rounded-full shadow-md hover:bg-gray-200 transition"
+      aria-label="End Session"
+    >
+      ✕
+    </button>
+  )}
+
+  {/* Buttons */}
+  <div className="flex justify-center space-x-4 mt-6">
+    <button
+      onClick={initializeAvatarSession}
+      className="flex items-center justify-center px-5 py-2 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition shadow-md"
+    >
+      Chat With Your Skincare Companion
+    </button>
+
+    <button
+      onClick={toggleMic}
+      className={`flex items-center justify-center px-5 py-2 rounded-full ${
+        isMicOn ? 'bg-green-500 text-white hover:bg-green-600' : 'bg-red-500 text-white hover:bg-red-600'
+      } transition shadow-md`}
+    >
+      {isMicOn ? <Mic className="w-5 h-5 mr-2" /> : <MicOff className="w-5 h-5 mr-2" />}
+      {isMicOn ? 'Mic On' : 'Mic Off'}
+    </button>
+  </div>
       {/* Conversation Output */}
-      <div className="p-4 bg-white shadow-md rounded-lg">
-        <h3 className="font-semibold text-gray-700 text-lg mb-2">Conversation Output</h3>
-        <div className="h-48 overflow-y-auto bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm text-gray-700">
-          {aggregatedMessage || 'No conversation output yet.'}
-        </div>
+      {/* <div className="p-6 bg-gray-50 shadow-lg rounded-lg">
+  <h3 className="font-serif text-2xl font-bold text-gray-800 mb-4 text-center">
+    Conversation Output
+  </h3>
+  <div className="relative h-56 overflow-y-auto bg-white border border-gray-300 rounded-lg p-4 text-sm text-gray-700">
+    {aggregatedMessage ? (
+      <p className="whitespace-pre-wrap leading-relaxed">{aggregatedMessage}</p>
+    ) : (
+      <div className="flex flex-col items-center justify-center h-full">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth="2"
+          stroke="currentColor"
+          className="w-12 h-12 text-gray-400 mb-4"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8 10h.01M12 10h.01M16 10h.01M9 16h6M8 20h8a2 2 0 002-2V6a2 2 0 00-2-2H8a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
+        </svg>
+        <p className="text-gray-500 text-sm">No conversation output yet.</p>
       </div>
+    )}
+  </div>
+</div> */}
+
 
       {/* Product Preview Modal */}
-      {dialogOpen && productPreview && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg space-y-4 w-96">
-            <div className="w-full h-48 flex justify-center items-center overflow-hidden">
-              <img
-                src={productPreview.image}
-                alt={productPreview.name}
-                className="object-cover h-full w-full rounded-lg"
-              />
-            </div>
-            <h3 className="text-2xl font-bold text-gray-800">{productPreview.name}</h3>
-            <div className="flex justify-end space-x-4">
-              <button
-                onClick={handleDialogCancel}
-                className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDialogConfirm}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-              >
-                Confirm
-              </button>
-            </div>
-          </div>
+{/* Product Recommendation Modal */}
+{dialogOpen && productRecommendations.length > 0 && (
+  <Modal
+  isOpen={dialogOpen}
+  onRequestClose={handleDialogClose}
+  contentLabel="Recommended Products"
+  style={{
+    overlay: {
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      zIndex: 1000,
+    },
+    content: {
+      top: '50%',
+      left: '50%',
+      right: 'auto',
+      bottom: 'auto',
+      marginRight: '-50%',
+      transform: 'translate(-50%, -50%)',
+      width: '90%',
+      maxWidth: '600px',
+      borderRadius: '8px',
+      padding: '20px',
+      boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+    },
+  }}
+>
+  <h3 className="text-2xl font-bold text-gray-800 mb-4">Recommended Products</h3>
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    {productRecommendations.map((product) => (
+      <div key={product.id} className="p-4 border rounded-lg shadow-md">
+        <div className="w-full h-48 flex justify-center items-center overflow-hidden mb-4">
+          <img
+            src={product.image}
+            alt={product.name}
+            className="object-cover h-full w-full rounded-lg"
+          />
         </div>
-      )}
+        <h4 className="text-lg font-semibold text-gray-700">{product.name}</h4>
+        <p className="text-sm text-gray-600">{product.description}</p>
+        <button
+        onClick={() => handleDialogConfirm(product.id)} // Pass the product ID
+        className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition w-full"
+      >
+          View Details
+        </button>
+      </div>
+    ))}
+  </div>
+  <div className="flex justify-end mt-4">
+    <button
+      onClick={handleDialogClose}
+      className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition"
+    >
+      Close
+    </button>
+  </div>
+</Modal>
+
+
+)}
+
     </div>
   );
 };
