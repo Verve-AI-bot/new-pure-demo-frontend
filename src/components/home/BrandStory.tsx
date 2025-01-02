@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+
 import { Leaf, Droplets, Shield } from 'lucide-react';
 
 const features = [
@@ -60,12 +62,11 @@ export function BrandStory() {
           ))}
         </div>
         <div className="text-center mt-6">
-          <a
-            href="/shop"
+            <Link to="/shop"
             className="px-6 py-3 bg-black text-white rounded-lg text-sm font-medium hover:bg-neutral-800 transition"
           >
             Shop Now
-          </a>
+          </Link>
         </div>
         {/* Additional Content Section */}
         <div className="mt-16 max-w-4xl mx-auto text-center">

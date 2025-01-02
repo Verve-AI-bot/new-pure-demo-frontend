@@ -39,7 +39,7 @@ function App() {
               <Route path="/shop" element={<ProductPage />} />
               <Route path="/contactus" element={<ContactUs />} />
               <Route path="/cart" element={<CartPage />} />
-              <Route path="/collections/:collectionId" element={<ProductsBycollection />} />
+              <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
             </Routes>
           </main>
         </div>
