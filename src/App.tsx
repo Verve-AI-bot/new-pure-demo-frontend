@@ -55,10 +55,12 @@ function App() {
         {/* HeyGenInterface Overlay */}
         {isOverlayVisible && (
           <Draggable>
-            <div className="fixed top-5 right-5 bg-white p-4 rounded-lg shadow-lg z-50 w-96 h-auto">
-              <HeyGenInterface onClose={() => setIsOverlayVisible(false)} />
-            </div>
-          </Draggable>
+  <div className="absolute top-5 right-5 bg-white shadow-md z-50 cursor-move p-2">
+    <HeyGenInterface onClose={() => setIsOverlayVisible(false)} />
+  </div>
+</Draggable>
+
+
         )}
       </div>
     </div>
