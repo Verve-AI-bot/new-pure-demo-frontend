@@ -3,7 +3,8 @@ import StreamingAvatar, { AvatarQuality, StreamingEvents, TaskType, VoiceEmotion
 import { useNavigate } from 'react-router-dom';
 import productData from '../components/products.json';
 import Modal from 'react-modal';
-
+import { collection, addDoc } from 'firebase/firestore';
+import { db } from '@/api/firebaseConfig';
 Modal.setAppElement('#root'); // Set the root app element for accessibility
 
 
@@ -230,8 +231,6 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
   };
 
 
-
-
   useEffect(() => {
     if (avatarStopped && aggregatedMessage.trim()) {
       console.log('Logging final message after avatar stops:', aggregatedMessage);
@@ -260,13 +259,34 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
     }
   };
 
+  const storeConversationLogInDB = async () => {
+    try {
+      console.log("bye")
+      console.log(conversationLog)
+      const logsCollectionRef = collection(db, 'conversationSessions');
+      
+      // Create a session summary
+      const sessionSummary = {
+        sessionId: sessionData?.id || 'unknown',
+        endTime: new Date().toISOString(),
+        messageCount: conversationLog.length,
+        messages: conversationLog,
+      };
 
+      await addDoc(logsCollectionRef, sessionSummary);
+      console.log('Successfully stored complete session log in Firestore');
+    } catch (error) {
+      console.error('Error storing session log in Firestore:', error);
+    }
+  };
   const handleStreamDisconnected = () => {
     updateStatus('Avatar stream disconnected.');
     if (videoRef.current) videoRef.current.srcObject = null;
   };
 
+
   const terminateAvatarSession = async () => {
+    storeConversationLogInDB()
     updateStatus('Terminating avatar session...');
     avatar?.closeVoiceChat()
     if (!avatar || !sessionData) {
