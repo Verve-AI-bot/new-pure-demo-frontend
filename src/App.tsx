@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { FeaturedCollections } from './components/home/FeaturedCollections';
 import { BrandStory } from './components/home/BrandStory';
@@ -12,7 +12,6 @@ import { CartPage } from './components/cart/CartPage';
 import { ProductsByCollection } from './components/home/ProductsByCollection';
 import { CartOverlay } from './components/cart/CartOverlay';
 import Draggable from 'react-draggable';
-import { Wand } from 'lucide-react';
 
 function App() {
   const location = useLocation();
@@ -44,23 +43,21 @@ function App() {
           </main>
         </div>
 
-        {/* Toggle Overlay Button */}
+        {/* "Meet With Your Skincare Companion" Button */}
         <button
-          className="fixed bottom-5 right-5 bg-blue-300 text-black p-4 rounded-full shadow-lg hover:bg-blue-400 transition"
+          className="fixed bottom-5 right-5 bg-blue-500 text-white px-4 py-2 rounded-full shadow-lg hover:bg-blue-600 transition"
           onClick={() => setIsOverlayVisible(!isOverlayVisible)}
         >
-          <Wand className="h-6 w-6" />
+          Meet With Your Skincare Companion
         </button>
 
         {/* HeyGenInterface Overlay */}
         {isOverlayVisible && (
           <Draggable>
-  <div className="absolute top-5 right-5 bg-white shadow-md z-50 cursor-move p-2">
-    <HeyGenInterface onClose={() => setIsOverlayVisible(false)} />
-  </div>
-</Draggable>
-
-
+            <div className="absolute top-5 right-5 bg-white shadow-md z-50 cursor-move p-2">
+              <HeyGenInterface onClose={() => setIsOverlayVisible(false)} />
+            </div>
+          </Draggable>
         )}
       </div>
     </div>
@@ -70,9 +67,9 @@ function App() {
 function AppWrapper() {
   return (
     <CartProvider>
-      <Router>
+      <BrowserRouter>
         <App />
-      </Router>
+        </BrowserRouter>
     </CartProvider>
   );
 }

@@ -8,10 +8,12 @@ Modal.setAppElement('#root'); // Set the root app element for accessibility
 
 
 export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const [conversationLog, setConversationLog] = useState<any[]>([]); // To store conversation logs
   const [avatar, setAvatar] = useState<StreamingAvatar | null>(null);
   const [sessionData, setSessionData] = useState<any>(null);
   const [isVideoVisible, setIsVideoVisible] = useState<boolean>(true);
   const [status, setStatus] = useState<string[]>([]);
+  const [avatarStopped, setAvatarStopped] = useState<Boolean>(false); // Buffer for avatar's response
   const [avatarResponse, setAvatarResponse] = useState<string>('');
   const [aggregatedMessage, setAggregatedMessage] = useState<string>('');
   const [rawResponses, setRawResponses] = useState<any[]>([]);
@@ -29,7 +31,12 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
   };
 
 
-
+  const logConversation = (role: 'user' | 'avatar', message: string) => {
+    const timestamp = new Date().toISOString();
+    const logEntry = { timestamp, role, message };
+    setConversationLog((prevLog) => [...prevLog, logEntry]);
+    console.log(`[${timestamp}] ${role.toUpperCase()}: ${message}`);
+  };
 
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -106,6 +113,8 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
     if (matchedProducts.length > 0) {
       setProductRecommendations(matchedProducts);
       setDialogOpen(true);
+      setAvatarStopped(true)
+      
     }
   };
 
@@ -175,15 +184,27 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
       newAvatar.on(StreamingEvents.STREAM_READY, handleStreamReady);
       newAvatar.on(StreamingEvents.STREAM_DISCONNECTED, handleStreamDisconnected);
 
+
+      newAvatar.on(StreamingEvents.USER_TALKING_MESSAGE, (event) => {
+        const userMessage = event.detail.message;
+        logConversation('user', userMessage);
+        setAvatarStopped(false)
+      });
+
+
       newAvatar.on(StreamingEvents.AVATAR_TALKING_MESSAGE, (message: any) => {
         const responseText = message?.detail?.message || 'No response text available';
 
         const normalizedText = responseText.replace(/\s+/g, ' ').trim();
         setAggregatedMessage((prev) => {
-          const updatedMessage = prev ? `${prev} ${normalizedText}` : normalizedText;
-          console.log('Updated Aggregated Message:', updatedMessage);
+          const updatedMessage = prev ? `${prev} ${normalizedText}` : normalizedText;          
           return updatedMessage;
         });
+        newAvatar.on(StreamingEvents.AVATAR_STOP_TALKING, () => {
+          // Log the full message when the avatar stops speaking
+          setAvatarStopped(true)
+        });
+
 
         setAvatarResponse(normalizedText);
         setRawResponses((prev) => [...prev, message]);
@@ -210,12 +231,17 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
 
 
 
+
   useEffect(() => {
-    if (aggregatedMessage.trim()) {
-      console.log('Final Aggregated Message for Keyword Check:', aggregatedMessage);
-      checkForKeywords(aggregatedMessage); // Perform keyword matching on the full cleaned message
+    if (avatarStopped && aggregatedMessage.trim()) {
+      console.log('Logging final message after avatar stops:', aggregatedMessage);
+      logConversation('avatar', aggregatedMessage); // Log the aggregated message
+      checkForKeywords(aggregatedMessage); // Perform keyword matching after logging
+      setAggregatedMessage(''); // Clear only after processing
+      setAvatarStopped(false); // Reset the stop flag
     }
-  }, [aggregatedMessage]);
+  }, [avatarStopped, aggregatedMessage]);
+  
 
   const handleStreamReady = (event: any) => {
     updateStatus('Avatar stream is ready.');
@@ -229,12 +255,6 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
       };
 
       // Start voice chat after stream is ready
-      if (avatar) {
-        avatar.startVoiceChat().then(() => {
-          updateStatus('Voice chat started automatically.');
-          setIsMicOn(true); // Ensure mic state reflects voice chat status
-        });
-      }
     } else {
       updateStatus('Stream is not available.');
     }
@@ -248,6 +268,7 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
 
   const terminateAvatarSession = async () => {
     updateStatus('Terminating avatar session...');
+    avatar?.closeVoiceChat()
     if (!avatar || !sessionData) {
       updateStatus('No active session to terminate.');
       return;
@@ -282,6 +303,8 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
     setAggregatedMessage(''); // Optionally clear the aggregated message
     setDialogOpen(false); // Close the modal
     setProductRecommendations([])
+    logConversation('user', `Navigating to product page for product ID: ${productId}`);
+
 
 
   };
@@ -318,6 +341,14 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
       }
     };
   }, [avatar, sessionData]);
+  useEffect(() => {
+    const delay = setTimeout(() => {
+      initializeAvatarSession(); // Call the function after the delay
+    }, 10); // 2000ms = 2 seconds
+  
+    return () => clearTimeout(delay); // Cleanup the timeout if the component unmounts
+  }, []);
+  
 
   return (
     <>
@@ -350,17 +381,18 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
             ✕
           </button>
         )}
-  
-        {!isLoading && !avatar && (
-          <div className="flex justify-center mt-6">
-            <button
-              onClick={initializeAvatarSession}
-              className="flex items-center justify-center px-5 py-2 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition shadow-md"
-            >
-              Meet With Your Skincare Companion
-            </button>
-          </div>
-        )}
+        {/* <>
+      <div>
+        <h2>Conversation Logs</h2>
+        <ul>
+          {conversationLog.map((log, index) => (
+            <li key={index}>
+              <strong>{log.role.toUpperCase()}:</strong> {log.message} <em>({log.timestamp})</em>
+            </li>
+          ))}
+        </ul>
+      </div>
+</> */}
   
         {/* Product Recommendation Modal */}
         {dialogOpen && productRecommendations.length > 0 && (
