@@ -229,17 +229,22 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
       setIsLoading(false); // Hide loader
     }
   };
-
-
   useEffect(() => {
-    if (avatarStopped && aggregatedMessage.trim()) {
-      console.log('Logging final message after avatar stops:', aggregatedMessage);
-      logConversation('avatar', aggregatedMessage); // Log the aggregated message
-      checkForKeywords(aggregatedMessage); // Perform keyword matching after logging
-      setAggregatedMessage(''); // Clear only after processing
+    if (avatarStopped) {
+      console.log('Avatar stopped speaking.');
+      logConversation('avatar', aggregatedMessage); // Log the current message
+      setAggregatedMessage(''); // Clear the aggregated message
       setAvatarStopped(false); // Reset the stop flag
+
     }
-  }, [avatarStopped, aggregatedMessage]);
+  }, [aggregatedMessage,avatarStopped]);
+  useEffect(() => {
+    if (aggregatedMessage.trim()) {
+      checkForKeywords(aggregatedMessage); // Perform keyword matching in real-time
+    }
+  }, [aggregatedMessage]);
+  
+
   
 
   const handleStreamReady = (event: any) => {
