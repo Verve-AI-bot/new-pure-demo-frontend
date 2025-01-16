@@ -112,7 +112,16 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
 
     // Update state once with all matched products
     if (matchedProducts.length > 0) {
-      setProductRecommendations(matchedProducts);
+      setProductRecommendations((prevRecommendations) => {
+        // Merge new matches with existing recommendations, avoiding duplicates
+        const uniqueProducts = [
+          ...prevRecommendations,
+          ...matchedProducts.filter(
+            (newProduct) => !prevRecommendations.some((p) => p.id === newProduct.id)
+          ),
+        ];
+        return uniqueProducts;
+      });
       setDialogOpen(true);
       setAvatarStopped(true)
       
