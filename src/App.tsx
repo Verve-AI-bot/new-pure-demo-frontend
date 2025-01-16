@@ -1,31 +1,75 @@
-import React, { useState } from 'react';
-import { BrowserRouter, Router, Routes, Route, useLocation } from 'react-router-dom';
-import { Header } from './components/layout/Header';
-import { FeaturedCollections } from './components/home/FeaturedCollections';
-import { BrandStory } from './components/home/BrandStory';
-import { HeyGenInterface } from './components/HeyGenInterface';
-import { ProductPage } from './components/home/ProductPage';
-import { ContactUs } from './components/home/ContactUs';
-import { ProductDetails } from './components/home/ProductDetails';
-import { CartProvider } from './components/cart/CartContext';
-import { CartPage } from './components/cart/CartPage';
-import { ProductsByCollection } from './components/home/ProductsByCollection';
-import { CartOverlay } from './components/cart/CartOverlay';
-import Draggable from 'react-draggable';
+import React, { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Header } from "./components/layout/Header";
+import { FeaturedCollections } from "./components/home/FeaturedCollections";
+import { BrandStory } from "./components/home/BrandStory";
+import { HeyGenInterface } from "./components/HeyGenInterface";
+import { ProductPage } from "./components/home/ProductPage";
+import { ContactUs } from "./components/home/ContactUs";
+import { ProductDetails } from "./components/home/ProductDetails";
+import { CartProvider } from "./components/cart/CartContext";
+import { CartPage } from "./components/cart/CartPage";
+import { ProductsByCollection } from "./components/home/ProductsByCollection";
+import { CartOverlay } from "./components/cart/CartOverlay";
+import Draggable from "react-draggable";
+import { v4 as uuidv4 } from "uuid";
+import { doc, setDoc, increment, getDoc } from "firebase/firestore";
+import { db } from "./api/firebaseConfig";
 
-function App() {
-  const location = useLocation();
-
-  // State to track overlay visibility
+function App({ userId }) {
   const [isOverlayVisible, setIsOverlayVisible] = useState(false);
+  const [hasButtonBeenClicked, setHasButtonBeenClicked] = useState(false);
+
+  // Initialize Firestore document on app load
+  useEffect(() => {
+    const initializeUserDoc = async () => {
+      try {
+        const userDocRef = doc(db, "userInteractions", userId);
+        const docSnap = await getDoc(userDocRef);
+
+        if (!docSnap.exists()) {
+          console.log("Initializing user document with 0 clicks...");
+          await setDoc(userDocRef, {
+            skincareButtonClicked: 0,
+            lastClickedAt: null, // No clicks yet
+          });
+          console.log("User document initialized.");
+        }
+      } catch (error) {
+        console.error("Error initializing Firestore document:", error);
+      }
+    };
+
+    initializeUserDoc();
+  }, [userId]);
+
+  const handleButtonClick = async () => {
+    try {
+      setIsOverlayVisible(!isOverlayVisible);
+      setHasButtonBeenClicked(true);
+
+      // Increment click count on button click
+      const userDocRef = doc(db, "userInteractions", userId);
+      await setDoc(
+        userDocRef,
+        {
+          skincareButtonClicked: increment(1),
+          lastClickedAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+
+      console.log("Button click recorded in Firestore.");
+    } catch (error) {
+      console.error("Error updating Firestore on button click:", error);
+    }
+  };
 
   return (
     <div>
-      {/* Cart Overlay */}
       <CartOverlay />
 
       <div className="min-h-screen bg-neutral-50 text-black flex relative">
-        {/* Left Content Section */}
         <div className="w-full p-5">
           <Header />
 
@@ -38,40 +82,44 @@ function App() {
               <Route path="/shop" element={<ProductPage />} />
               <Route path="/contactus" element={<ContactUs />} />
               <Route path="/cart" element={<CartPage />} />
-              <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
+              <Route
+                path="/collections/:collectionId"
+                element={<ProductsByCollection />}
+              />
             </Routes>
           </main>
         </div>
 
-        {/* "Meet With Your Skincare Companion" Button */}
+        {/* Button */}
         <button
           className="fixed bottom-5 right-5 bg-blue-500 text-white px-4 py-2 rounded-full shadow-lg hover:bg-blue-600 transition"
-          onClick={() => setIsOverlayVisible(!isOverlayVisible)}
+          onClick={handleButtonClick}
         >
           Meet With Your Skincare Companion
         </button>
 
         {/* HeyGenInterface Overlay */}
-        
         {isOverlayVisible && (
-  <Draggable>
-    <div className="fixed top-5 right-5 bg-white shadow-md z-50 cursor-move p-2">
-      <HeyGenInterface onClose={() => setIsOverlayVisible(false)} />
-    </div>
-  </Draggable>
-)}
-
+          <Draggable>
+            <div className="fixed top-5 right-5 bg-white shadow-md z-50 cursor-move p-2">
+              <HeyGenInterface onClose={() => setIsOverlayVisible(false)} userId= {userId} />
+            </div>
+          </Draggable>
+        )}
       </div>
     </div>
   );
 }
 
 function AppWrapper() {
+  const userId = sessionStorage.getItem("userID") || uuidv4();
+  sessionStorage.setItem("userID", userId);
+
   return (
     <CartProvider>
       <BrowserRouter>
-        <App />
-        </BrowserRouter>
+        <App userId={userId} />
+      </BrowserRouter>
     </CartProvider>
   );
 }

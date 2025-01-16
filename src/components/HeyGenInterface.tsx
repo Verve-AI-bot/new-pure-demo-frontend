@@ -3,12 +3,12 @@ import StreamingAvatar, { AvatarQuality, StreamingEvents, TaskType, VoiceEmotion
 import { useNavigate } from 'react-router-dom';
 import productData from '../components/products.json';
 import Modal from 'react-modal';
-import { collection, addDoc } from 'firebase/firestore';
+import { doc, setDoc, increment, arrayUnion } from "firebase/firestore";
 import { db } from '@/api/firebaseConfig';
 Modal.setAppElement('#root'); // Set the root app element for accessibility
 
 
-export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> = ({ userId, onClose }) => {
   const [conversationLog, setConversationLog] = useState<any[]>([]); // To store conversation logs
   const [avatar, setAvatar] = useState<StreamingAvatar | null>(null);
   const [sessionData, setSessionData] = useState<any>(null);
@@ -21,6 +21,7 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isMicOn, setIsMicOn] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false); // Loader state
+  const [startTime, setStartTime] = useState<Date | null>(null); // Track session start time
 
 
   const [productRecommendations, setProductRecommendations] = useState<{ id: number; name: string; description: string; image: string }[]>([]);
@@ -171,6 +172,7 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
   };
   const initializeAvatarSession = async () => {
     setIsLoading(true); // Show loader
+    setStartTime(new Date()); // Set start time when session initializes
 
     updateStatus('Initializing avatar session...');
     try {
@@ -275,24 +277,26 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
 
   const storeConversationLogInDB = async () => {
     try {
-      console.log("bye")
-      console.log(conversationLog)
-      const logsCollectionRef = collection(db, 'conversationSessions');
-      
-      // Create a session summary
-      const sessionSummary = {
-        sessionId: sessionData?.id || 'unknown',
-        endTime: new Date().toISOString(),
-        messageCount: conversationLog.length,
-        messages: conversationLog,
-      };
-
-      await addDoc(logsCollectionRef, sessionSummary);
-      console.log('Successfully stored complete session log in Firestore');
+      console.log('Storing conversation log in Firestore...');
+      const userDocRef = doc(db, 'conversationSessions', userId);
+  
+      // Update or merge the conversation log
+      await setDoc(
+        userDocRef,
+        {
+          sessionId: userId,
+          messages: arrayUnion(...conversationLog),
+          lastInteraction: new Date().toISOString(),
+        },
+        { merge: true } // Merge to retain existing data
+      );
+  
+      console.log('Successfully stored conversation log in Firestore.');
     } catch (error) {
-      console.error('Error storing session log in Firestore:', error);
+      console.error('Error storing conversation log in Firestore:', error);
     }
   };
+  
   const handleStreamDisconnected = () => {
     updateStatus('Avatar stream disconnected.');
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -300,7 +304,29 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
 
 
   const terminateAvatarSession = async () => {
+    const endTime = new Date(); // Capture session end time
+
     storeConversationLogInDB()
+    const engagementSeconds = startTime ? Math.floor((endTime.getTime() - startTime.getTime()) / 1000) : 0;
+
+    try {
+      // Log session details to Firestore
+      const userDocRef = doc(db, 'conversationSessions', userId);
+      await setDoc(
+        userDocRef,
+        {
+          sessionId: userId,
+          messages: arrayUnion(...conversationLog),
+          engagementSeconds,
+          lastInteraction: endTime.toISOString(),
+        },
+        { merge: true }
+      );
+
+      console.log(`Engagement duration: ${engagementSeconds} seconds.`);
+    } catch (error) {
+      console.error('Error storing session data in Firestore:', error);
+    }
     updateStatus('Terminating avatar session...');
     avatar?.closeVoiceChat()
     if (!avatar || !sessionData) {
@@ -331,17 +357,49 @@ export const HeyGenInterface: React.FC<{ onClose: () => void }> = ({ onClose }) 
 
 
 
-  const handleDialogConfirm = (productId: number) => {
-    const route = `/product/${productId}`; // Construct the route dynamically
-    navigate(route); // Use the `navigate` function to go to the product page
-    setAggregatedMessage(''); // Optionally clear the aggregated message
-    setDialogOpen(false); // Close the modal
-    setProductRecommendations([])
-    logConversation('user', `Navigating to product page for product ID: ${productId}`);
-
-
-
+  const storeProductClickInDB = async (productId: number, productName: string) => {
+    try {
+      console.log(`User clicked on product: ${productName} (ID: ${productId})`);
+      const userDocRef = doc(db, 'conversationSessions', userId);
+  
+      // Update the user's document with the clicked product details
+      await setDoc(
+        userDocRef,
+        {
+          clickedProducts: arrayUnion({
+            productId,
+            productName,
+            clickedAt: new Date().toISOString(),
+          }),
+        },
+        { merge: true } // Merge to retain existing data
+      );
+  
+      console.log('Successfully logged product click in Firestore.');
+    } catch (error) {
+      console.error('Error logging product click in Firestore:', error);
+    }
   };
+  
+  
+  const handleDialogConfirm = (productId: number) => {
+    const product = productRecommendations.find((p) => p.id === productId);
+    if (product) {
+      // Log the product click
+      storeProductClickInDB(productId, product.name);
+  
+      // Navigate to the product page
+      const route = `/product/${productId}`;
+      navigate(route);
+  
+      // Clear modal and conversation context
+      setAggregatedMessage('');
+      setDialogOpen(false);
+      setProductRecommendations([]);
+      logConversation('user', `Navigating to product page for: ${product.name} (ID: ${productId})`);
+    }
+  };
+  
 
 
   let silenceTimeout;
