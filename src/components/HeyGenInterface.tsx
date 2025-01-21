@@ -71,10 +71,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     'Clar\\s*ifying\\s*Shampoo': 'Clarifying Shampoo',
   'Her\\s*bal\\s*Body\\s*Wash': 'Herbal Body Wash'
 
-  };
-  // Hyd rates and strengthens hair with arg an oil and ker atin .  2 . ** Clar ifying Shampoo ** - Removes buildup and refresh es the scalp with tea tree oil and witch haz el . 3 . ** Her bal Shampoo **
-  // It's been a while! You can tell me about your skin type or hair type to get started. It's been a while! You can tell me about your skin type or hair type to get started. Of course ! Here ’s what we have for body care : 1 . ** Her bal Body Wash ** - G ently cleans es and refresh es your skin with aloe vera and
-
+  };  
   const cleanText = (text: string, replacements: Record<string, string>) => {
     let cleanedText = text;
     // Apply replacements for split words or patterns

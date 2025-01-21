@@ -95,7 +95,7 @@ function App({ userId }) {
           className="fixed bottom-5 right-5 bg-blue-500 text-white px-4 py-2 rounded-full shadow-lg hover:bg-blue-600 transition"
           onClick={handleButtonClick}
         >
-          Meet With Your Skincare Companion
+          Meet With Your AI Skincare Companion
         </button>
 
         {/* HeyGenInterface Overlay */}
