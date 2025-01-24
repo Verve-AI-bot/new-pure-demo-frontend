@@ -441,105 +441,79 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
   
 
   return (
-    <>
-      {/* Loader */}
-      {isLoading && (
-        <div className="fixed inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50">
-          <div className="loader animate-spin w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full"></div>
-      </div>
+    <div className="fixed bottom-4 right-4 w-24 h-24 bg-white rounded-full shadow-lg flex items-center justify-center z-50">
+  {isLoading && (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <div className="loader animate-spin w-6 h-6 border-2 border-gray-400 border-t-transparent rounded-full"></div>
+    </div>
+  )}
+
+      {isVideoVisible && (
+        <video
+          ref={videoRef}
+          className="w-full h-full object-cover rounded-full"
+          autoPlay
+          aria-label="Video feed"
+        />
       )}
-  
-        {/* Video */}
-        {isVideoVisible && (
-          <video
-            ref={videoRef}
-            className="w-48 aspect-[9/16] rounded-lg shadow-lg object-cover mx-auto"
-            autoPlay
-            aria-label="Video feed"
-          />
-        )}
-  
-        {/* End Session Button */}
-        {isVideoVisible && (
-          <button
-          onClick={async () => {
-            await terminateAvatarSession(); // Ensure session is terminated first
-            onClose(); // Close the overlay afterward
-          }}            className="absolute top-2 right-4 bg-gray-100 text-gray-800 p-2 rounded-full shadow-md hover:bg-gray-200 transition"
-            aria-label="End Session"
-          >
-            ✕
-          </button>
-        )}
-        {/* <>
-      <div>
-        <h2>Conversation Logs</h2>
-        <ul>
-          {conversationLog.map((log, index) => (
-            <li key={index}>
-              <strong>{log.role.toUpperCase()}:</strong> {log.message} <em>({log.timestamp})</em>
-            </li>
-          ))}
-        </ul>
-      </div>
-</> */}
-  
-        {/* Product Recommendation Modal */}
-        {dialogOpen && productRecommendations.length > 0 && (
-          <Modal
-            isOpen={dialogOpen}
-            onRequestClose={handleDialogClose}
-            contentLabel="Recommended Products"
-            style={{
-              overlay: {
-                backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                zIndex: 1000,
-              },
-              content: {
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: '90%',
-                maxWidth: '600px',
-                borderRadius: '8px',
-                padding: '20px',
-                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-              },
-            }}
-          >
-            <h3 className="text-2xl font-bold text-gray-800 mb-4">Recommended Products</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {productRecommendations.map((product) => (
-                <div key={product.id} className="p-4 border rounded-lg shadow-md">
-                  <div className="w-full h-48 flex justify-center items-center overflow-hidden mb-4">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="object-cover h-full w-full rounded-lg"
-                    />
-                  </div>
-                  <h4 className="text-lg font-semibold text-gray-700">{product.name}</h4>
-                  <p className="text-sm text-gray-600">{product.description}</p>
-                  <button
-                    onClick={() => handleDialogConfirm(product.id)} // Pass the product ID
-                    className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition w-full"
-                  >
-                    View Details
-                  </button>
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-end mt-4">
-              <button
-                onClick={handleDialogClose}
-                className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition"
-              >
-                Close
-              </button>
-            </div>
-          </Modal>
-        )}
-      </>
-    // </div>
+
+      {isVideoVisible && (<button
+        onClick={async () => {
+          await avatar?.stopAvatar();
+          onClose();
+        }}
+        className="absolute top-1 right-1 w-6 h-6 bg-gray-100 text-gray-800 rounded-full flex items-center justify-center shadow hover:bg-gray-200"
+        aria-label="End Session"
+      >
+        ✕
+      </button>)}
+
+      {dialogOpen && (
+        <Modal
+          isOpen={dialogOpen}
+          onRequestClose={() => setDialogOpen(false)}
+          contentLabel="Recommended Products"
+          style={{
+            overlay: {
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+              zIndex: 1000,
+            },
+            content: {
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '90%',
+              maxWidth: '600px',
+              borderRadius: '8px',
+              padding: '20px',
+            },
+          }}
+        >
+          <h3 className="text-2xl font-bold text-gray-800 mb-4">Recommended Products</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {productRecommendations.map((product) => (
+              <div key={product.id} className="p-4 border rounded-lg shadow-md">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="object-cover h-32 w-full rounded-lg mb-4"
+                />
+                <h4 className="text-lg font-semibold text-gray-700">{product.name}</h4>
+                <p className="text-sm text-gray-600">{product.description}</p>
+                <button
+                  onClick={() => {
+                    navigate(`/product/${product.id}`);
+                    setDialogOpen(false);
+                  }}
+                  className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                >
+                  View Details
+                </button>
+              </div>
+            ))}
+          </div>
+        </Modal>
+      )}
+    </div>
   );
-};  
+};
