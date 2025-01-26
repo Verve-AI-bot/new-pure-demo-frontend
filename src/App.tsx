@@ -92,11 +92,31 @@ function App({ userId }) {
 
         {/* Button */}
         <button
-          className="fixed bottom-5 right-5 bg-blue-500 text-white px-4 py-2 rounded-full shadow-lg hover:bg-blue-600 transition"
-          onClick={handleButtonClick}
-        >
-          Meet With Your AI Skincare Companion
-        </button>
+  className="
+    fixed 
+    bottom-5 
+    right-5 
+    font-semibold 
+    px-4 
+    py-3 
+    rounded-full 
+    shadow-lg 
+    text-white
+    bg-gradient-to-r 
+    from-pink-500 
+    to-indigo-500 
+    hover:from-pink-400 
+    hover:to-indigo-400 
+    animate-pulse 
+    transform 
+    transition-all 
+    hover:scale-105
+  "
+  onClick={handleButtonClick}
+>
+  My Skincare AI Companion
+</button>
+
 
         {/* HeyGenInterface Overlay */}
         {isOverlayVisible && (
