@@ -472,11 +472,10 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
       >
         ✕
       </button>)}
-
-      {dialogOpen && (
+ {dialogOpen && (
         <Modal
           isOpen={dialogOpen}
-          onRequestClose={() => setDialogOpen(false)}
+          onRequestClose={handleDialogClose} // Correctly invoking the function
           contentLabel="Recommended Products"
           style={{
             overlay: {
@@ -494,7 +493,17 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             },
           }}
         >
-          <h3 className="text-2xl font-bold text-gray-800 mb-4">Recommended Products</h3>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-2xl font-bold text-gray-800">Recommended Products</h3>
+            {/* Close Button */}
+            <button
+              onClick={handleDialogClose}
+              className="text-gray-600 hover:text-gray-800 focus:outline-none"
+              aria-label="Close Modal"
+            >
+              ✕
+            </button>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {productRecommendations.map((product) => (
               <div key={product.id} className="p-4 border rounded-lg shadow-md">
@@ -506,10 +515,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
                 <h4 className="text-lg font-semibold text-gray-700">{product.name}</h4>
                 <p className="text-sm text-gray-600">{product.description}</p>
                 <button
-                  onClick={() => {
-                    navigate(`/product/${product.id}`);
-                    setDialogOpen(false);
-                  }}
+                  onClick={() => handleDialogConfirm(product.id)} // Correctly invoking the function with product.id
                   className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
                 >
                   View Details
@@ -518,7 +524,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             ))}
           </div>
         </Modal>
-      )}
+      )}  
     </div>
   );
 };
