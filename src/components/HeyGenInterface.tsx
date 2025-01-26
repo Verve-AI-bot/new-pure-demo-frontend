@@ -454,6 +454,9 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
           className="w-full h-full object-cover rounded-full"
           autoPlay
           aria-label="Video feed"
+          style={{ zIndex: 0 }}
+
+          playsInline
         />
       )}
 
@@ -464,6 +467,8 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         }}
         className="absolute top-1 right-1 w-6 h-6 bg-gray-100 text-gray-800 rounded-full flex items-center justify-center shadow hover:bg-gray-200"
         aria-label="End Session"
+            style={{ zIndex: 9999 }}
+
       >
         ✕
       </button>)}
