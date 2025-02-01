@@ -452,11 +452,12 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         {/* Video */}
         {isVideoVisible && (
           <video
-            ref={videoRef}
-            className="w-48 aspect-[9/16] rounded-lg shadow-lg object-cover mx-auto"
-            autoPlay
-            aria-label="Video feed"
-          />
+  ref={videoRef}
+  className="w-32 aspect-[9/16] rounded-lg shadow-lg object-cover mx-auto"
+  autoPlay
+  aria-label="Video feed"
+/>
+
         )}
   
         {/* End Session Button */}
