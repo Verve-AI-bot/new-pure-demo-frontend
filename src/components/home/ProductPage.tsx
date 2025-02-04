@@ -83,6 +83,9 @@ export function ProductPage() {
         >
           ← Back
         </button>
+        <h1 className="text-4xl font-serif text-center mb-12 text-neutral-800">
+          Our Essentials
+        </h1>
 
         {/* Title Changes Based on Scenario */}
         {passedFilteredProducts.length > 0 ? (
