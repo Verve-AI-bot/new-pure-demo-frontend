@@ -181,7 +181,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
       const session = await newAvatar.createStartAvatar({
         quality: AvatarQuality.Medium,
         avatarName: 'Judy_Teacher_Standing_public',
-        knowledgeId: '386047c1c8e24d8c93a6c3fea214c224',
+        knowledgeId: '825da15946564e9cb7d885c6b62a3a10',
         voice: {
           emotion: VoiceEmotion.EXCITED,
         },
@@ -205,19 +205,13 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
       newAvatar.on(StreamingEvents.AVATAR_TALKING_MESSAGE, (message: any) => {
         const responseText = message?.detail?.message || 'No response text available';
 
-        const normalizedText = responseText.replace(/\s+/g, ' ').trim();
-        setAggregatedMessage((prev) => {
-          const updatedMessage = prev ? `${prev} ${normalizedText}` : normalizedText;          
-          return updatedMessage;
-        });
-        newAvatar.on(StreamingEvents.AVATAR_STOP_TALKING, () => {
-          // Log the full message when the avatar stops speaking
-          setAvatarStopped(true)
-        });
-
-
-        setAvatarResponse(normalizedText);
-        setRawResponses((prev) => [...prev, message]);
+        setTimeout(() => {
+          const normalizedText = responseText.replace(/\s+/g, ' ').trim();
+          setAggregatedMessage((prev) => (prev ? `${prev} ${normalizedText}` : normalizedText));
+          setAvatarResponse(normalizedText);
+          setRawResponses((prev) => [...prev, message]);
+          updateStatus(`Avatar response after delay: ${normalizedText}`);
+        }, 2000); // 2 seconds delay before processing response
       });
 
       // Automatically start voice chat (microphone) after the session is ready
@@ -441,24 +435,25 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
   
 
   return (
-    <>
-      {/* Loader */}
-      {isLoading && (
-        <div className="fixed inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50">
-          <div className="loader animate-spin w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full"></div>
-      </div>
-      )}
-  
-        {/* Video */}
-        {isVideoVisible && (
-          <video
-  ref={videoRef}
-  className="w-32 aspect-[9/16] rounded-lg shadow-lg object-cover mx-auto"
-  autoPlay
-  aria-label="Video feed"
-/>
+    <div className="fixed bottom-4 right-4 w-24 aspect-square bg-white rounded-lg shadow-lg flex items-center justify-center z-50">
+  {isLoading && (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <div className="loader animate-spin w-6 h-6 border-2 border-gray-400 border-t-transparent rounded-full"></div>
+    </div>
+  )}
 
-        )}
+  {/* Video */}
+  {isVideoVisible && (
+    <video
+      ref={videoRef}
+      className="w-full h-full object-cover"
+      autoPlay
+      aria-label="Video feed"
+      style={{ zIndex: 0 }}
+      playsInline
+    />
+  )}
+
   
         {/* End Session Button */}
         {isVideoVisible && (
@@ -466,8 +461,10 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
           onClick={async () => {
             await terminateAvatarSession(); // Ensure session is terminated first
             onClose(); // Close the overlay afterward
-          }}            className="absolute top-2 right-4 bg-gray-100 text-gray-800 p-2 rounded-full shadow-md hover:bg-gray-200 transition"
-            aria-label="End Session"
+
+          }}
+          className="absolute top-1 right-2 bg-gray-100 text-gray-800 p-0.5 text-xs rounded-full shadow-md hover:bg-gray-200 transition w-5 h-5 flex items-center justify-center"            aria-label="End Session"
+          style={{ zIndex: 9999 }}
           >
             ✕
           </button>
@@ -508,7 +505,17 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
               },
             }}
           >
-            <h3 className="text-2xl font-bold text-gray-800 mb-4">Recommended Products</h3>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-2xl font-bold text-gray-800">Recommended Products</h3>
+            {/* Close Button */}
+            <button
+              onClick={handleDialogClose}
+              className="text-gray-600 hover:text-gray-800 focus:outline-none"
+              aria-label="Close Modal"
+            >
+              ✕
+            </button>
+          </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {productRecommendations.map((product) => (
                 <div key={product.id} className="p-4 border rounded-lg shadow-md">
@@ -540,7 +547,6 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             </div>
           </Modal>
         )}
-      </>
-    // </div>
+     </div>
   );
 };  
