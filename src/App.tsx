@@ -92,26 +92,27 @@ function App({ userId }) {
 
         {/* Button */}
         <button
-  className="
-    fixed 
-    bottom-5 
-    right-5 
-    font-semibold 
-    px-4 
-    py-3 
-    rounded-full 
-    shadow-lg 
-    text-white
-    bg-gradient-to-r 
-    from-pink-500 
-    to-indigo-500 
-    hover:from-pink-400 
-    hover:to-indigo-400 
-    animate-pulse 
-    transform 
-    transition-all 
-    hover:scale-105
-  "
+className="
+fixed 
+bottom-5 
+right-5 
+font-semibold 
+px-4 
+py-3 
+rounded-full 
+shadow-lg 
+text-white
+bg-gradient-to-r 
+from-green-500 
+to-teal-500 
+hover:from-green-400 
+hover:to-teal-400 
+animate-pulse 
+transform 
+transition-all 
+hover:scale-105
+"
+
   onClick={handleButtonClick}
 >
   My Skincare AI Companion

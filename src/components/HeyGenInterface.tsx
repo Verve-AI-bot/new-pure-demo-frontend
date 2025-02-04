@@ -435,21 +435,20 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
   
 
   return (
-    <div className="fixed bottom-4 right-4 w-24 aspect-square bg-white rounded-lg shadow-lg flex items-center justify-center z-50">
+<div className="fixed top-4 bottom-2 right-4 w-36 h-56 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
   {isLoading && (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <div className="loader animate-spin w-6 h-6 border-2 border-gray-400 border-t-transparent rounded-full"></div>
+    <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-70">
+      <div className="loader animate-spin w-8 h-8 border-2 border-gray-400 border-t-transparent rounded-full"></div>
     </div>
   )}
 
-  {/* Video */}
+  {/* Video (Fixed Aspect Ratio) */}
   {isVideoVisible && (
     <video
       ref={videoRef}
-      className="w-full h-full object-cover"
+      className="w-36 h-56 rounded-md shadow-lg object-cover"
       autoPlay
       aria-label="Video feed"
-      style={{ zIndex: 0 }}
       playsInline
     />
   )}
@@ -463,7 +462,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             onClose(); // Close the overlay afterward
 
           }}
-          className="absolute top-1 right-2 bg-gray-100 text-gray-800 p-0.5 text-xs rounded-full shadow-md hover:bg-gray-200 transition w-5 h-5 flex items-center justify-center"            aria-label="End Session"
+          className="absolute top-2 right-2 bg-gray-100 text-gray-800 px-2 py-1 text-xs rounded-md shadow-md hover:bg-gray-200 transition"
           style={{ zIndex: 9999 }}
           >
             ✕
