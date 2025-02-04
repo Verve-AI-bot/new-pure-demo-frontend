@@ -107,7 +107,6 @@ from-green-500
 to-teal-500 
 hover:from-green-400 
 hover:to-teal-400 
-animate-pulse 
 transform 
 transition-all 
 hover:scale-105
