@@ -449,17 +449,16 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
 
     // Quirky skincare messages
     const quirkyMessages = [
-    "Loading... Don't worry, we're not applying a snail mask (yet).",
-    "Buffering... like your skin after a good exfoliation!",
-    "Connecting... just like your skin cells after a hydrating serum.",
-    "Almost there... getting ready to glow!",
-    "Loading... finding the perfect moisturizer for this moment.",
-    "Just a sec... even avatars need a beauty routine.",
-    "Hang tight... we're preparing your personalized skincare advice.",
-    "Loading... like a face mask absorbing impurities.",
-    "Be right back... applying digital sunscreen.",
-  ];
-
+      "Loading... Don't worry, we're not applying a snail mask (yet). 🐌😜",
+      "Buffering... like your skin after a good exfoliation! ✨🧖‍♀️",
+      "Connecting... just like your skin cells after a hydrating serum. 💧🧬",
+      "Almost there... getting ready to glow! ✨🌟",
+      "Loading... finding the perfect moisturizer for this moment. 🧴🤔",
+      "Just a sec... even avatars need a beauty routine. 💅🤖",
+      "Hang tight... we're preparing your personalized skincare advice. 📝🧖",
+      "Loading... like a face mask absorbing impurities. 🎭💨",
+      "Be right back... applying digital sunscreen. ☀️💻🛡️",
+    ];
     // Cycle through quirky messages while loading
   useEffect(() => {
     let intervalId;
@@ -477,11 +476,15 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
 
   return (
 <div className="fixed top-4 bottom-2 right-4 w-36 h-56 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
-  {isLoading && (
-    <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-70">
-        <p className="text-sm text-gray-600 mt-2">{quirkyMessages[currentMessageIndex]}</p> {/* Display quirky message */}
-    </div>
-  )}
+    {/* Loading Overlay with Improved Quirky Message UI */}
+    {isLoading && (
+      <div className="absolute inset-0 flex flex-col items-center justify-center bg-white bg-opacity-80 rounded-md">
+          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-500"></div>
+          <p className="text-sm text-gray-600 mt-4 px-4 text-center">
+              {quirkyMessages[currentMessageIndex]}
+          </p>
+      </div>
+    )}
 
   {/* Video (Fixed Aspect Ratio) */}
   {isVideoVisible && (
@@ -497,17 +500,17 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
 
         {/* End Session Button */}
         {isVideoVisible && (
-          <button
-          onClick={async () => {
-            await terminateAvatarSession(); // Ensure session is terminated first
-            onClose(); // Close the overlay afterward
-
-          }}
-          className="absolute top-2 right-2 bg-gray-100 text-gray-800 px-2 py-1 text-xs rounded-md shadow-md hover:bg-gray-200 transition"
-          style={{ zIndex: 9999 }}
-          >
-            ✕
-          </button>
+            <button
+            onClick={async () => {
+              await terminateAvatarSession(); // Ensure session is terminated first
+              onClose(); // Close the overlay afterward
+  
+            }}
+            className="absolute top-2 right-2 bg-gray-100 text-gray-800 px-1.5 py-0.5 text-xs rounded-full shadow-md hover:bg-gray-200 transition" //Added rounded-full
+            style={{ zIndex: 9999 }}
+            >
+              ✕
+            </button>
         )}
                    {isVideoVisible && (
         <button
