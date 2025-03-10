@@ -180,11 +180,10 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
 
       const session = await newAvatar.createStartAvatar({
         quality: AvatarQuality.Medium,
-        avatarName: 'Judy_Teacher_Standing_public',
+        avatarName: 'June_HR_public',
         knowledgeId: '825da15946564e9cb7d885c6b62a3a10',
         voice: {
-          emotion: VoiceEmotion.EXCITED,
-        },
+          emotion: VoiceEmotion.EXCITED        },
       });
 
       setSessionData(session);
@@ -221,8 +220,8 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
 
       // Make the avatar greet the user
       await newAvatar.speak({
-        text: 'Hi',
-        taskType: TaskType.TALK,
+        text: 'Great, Can you tell me a bit about your skincare or haircare needs',
+        taskType: TaskType.REPEAT,
       });
       updateStatus('Avatar greeted the user.');
     } catch (error) {
@@ -432,7 +431,20 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
   
     return () => clearTimeout(delay); // Cleanup the timeout if the component unmounts
   }, []);
-  
+  const handlePauseResume = async () => {
+    if (!avatar) return;
+    try {
+      if (isMicOn) {
+        await avatar.interrupt()
+        await avatar.closeVoiceChat();
+        setIsMicOn(false);
+      } else {
+        await avatar.startVoiceChat();
+        setIsMicOn(true);
+      }
+    } catch (error) {
+    }
+  };
 
   return (
 <div className="fixed top-4 bottom-2 right-4 w-36 h-56 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
@@ -468,6 +480,14 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             ✕
           </button>
         )}
+                   {isVideoVisible && (
+        <button
+          className="absolute bottom-2 right-2 bg-orange-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
+          onClick={handlePauseResume}
+        >
+          {isMicOn ? "⏸" : "▶"}
+        </button>
+      )} 
         {/* <>
       <div>
         <h2>Conversation Logs</h2>
@@ -479,7 +499,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
           ))}
         </ul>
       </div>
-</> */}
+</>
   
         {/* Product Recommendation Modal */}
         {dialogOpen && productRecommendations.length > 0 && (
@@ -514,6 +534,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             >
               ✕
             </button>
+ 
           </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {productRecommendations.map((product) => (

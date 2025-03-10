@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
+import Draggable from "react-draggable";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Header } from "./components/layout/Header";
 import { FeaturedCollections } from "./components/home/FeaturedCollections";
@@ -11,57 +12,29 @@ import { CartProvider } from "./components/cart/CartContext";
 import { CartPage } from "./components/cart/CartPage";
 import { ProductsByCollection } from "./components/home/ProductsByCollection";
 import { CartOverlay } from "./components/cart/CartOverlay";
-import Draggable from "react-draggable";
 import { v4 as uuidv4 } from "uuid";
-import { doc, setDoc, increment, getDoc } from "firebase/firestore";
-import { db } from "./api/firebaseConfig";
 
 function App({ userId }) {
-  const [isOverlayVisible, setIsOverlayVisible] = useState(false);
-  const [hasButtonBeenClicked, setHasButtonBeenClicked] = useState(false);
+  const [isAvatarSessionActive, setIsAvatarSessionActive] = useState(false);
+  const videoRef = useRef(null);
 
-  // Initialize Firestore document on app load
-  useEffect(() => {
-    const initializeUserDoc = async () => {
-      try {
-        const userDocRef = doc(db, "userInteractions", userId);
-        const docSnap = await getDoc(userDocRef);
+  // Function to start HeyGen avatar, hide video, and remove button
+  const handleStart = () => {
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.style.display = "none"; // Hide video
+    }
+    setIsAvatarSessionActive(true);
+  };
 
-        if (!docSnap.exists()) {
-          console.log("Initializing user document with 0 clicks...");
-          await setDoc(userDocRef, {
-            skincareButtonClicked: 0,
-            lastClickedAt: null, // No clicks yet
-          });
-          console.log("User document initialized.");
-        }
-      } catch (error) {
-        console.error("Error initializing Firestore document:", error);
-      }
-    };
+  // Function to close HeyGen avatar and restore video
+  const handleClose = () => {
+    setIsAvatarSessionActive(false);
 
-    initializeUserDoc();
-  }, [userId]);
-
-  const handleButtonClick = async () => {
-    try {
-      setIsOverlayVisible(!isOverlayVisible);
-      setHasButtonBeenClicked(true);
-
-      // Increment click count on button click
-      const userDocRef = doc(db, "userInteractions", userId);
-      await setDoc(
-        userDocRef,
-        {
-          skincareButtonClicked: increment(1),
-          lastClickedAt: new Date().toISOString(),
-        },
-        { merge: true }
-      );
-
-      console.log("Button click recorded in Firestore.");
-    } catch (error) {
-      console.error("Error updating Firestore on button click:", error);
+    // Restore the video
+    if (videoRef.current) {
+      videoRef.current.style.display = "block"; // Show video
+      videoRef.current.play().catch((err) => console.error("Error playing video:", err));
     }
   };
 
@@ -82,50 +55,47 @@ function App({ userId }) {
               <Route path="/shop" element={<ProductPage />} />
               <Route path="/contactus" element={<ContactUs />} />
               <Route path="/cart" element={<CartPage />} />
-              <Route
-                path="/collections/:collectionId"
-                element={<ProductsByCollection />}
-              />
+              <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
             </Routes>
           </main>
         </div>
 
-        {/* Button */}
-        <button
-className="
-fixed 
-bottom-5 
-right-5 
-font-semibold 
-px-4 
-py-3 
-rounded-full 
-shadow-lg 
-text-white
-bg-gradient-to-r 
-from-green-500 
-to-teal-500 
-hover:from-green-400 
-hover:to-teal-400 
-transform 
-transition-all 
-hover:scale-105
-"
+        {/* Draggable Video & AI Assistant Container */}
+        <Draggable>
+          <div className="fixed bottom-20 right-5 w-40 h-56 bg-transparent flex flex-col items-center z-50">
+            <div className="w-full h-56 flex justify-center items-center relative">
+              {/* Static Video (Visible before AI session starts) */}
+              {!isAvatarSessionActive && (
+                <div className="relative w-full h-full">
+                  <video
+                    ref={videoRef}
+                    src="/june.mp4" // Place in public folder
+                    className="w-full h-full rounded-md shadow-lg object-cover"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    aria-label="Static Avatar Video"
+                  />
+                  {/* Tiny Start Button on top of video */}
+                  <button
+                    className="absolute bottom-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
+                    onClick={handleStart}
+                  >
+                    ▶
+                  </button>
+                </div>
+              )}
 
-  onClick={handleButtonClick}
->
-  My Skincare AI Companion
-</button>
-
-
-        {/* HeyGenInterface Overlay */}
-        {isOverlayVisible && (
-          <Draggable>
-            <div className="fixed top-40 right-5">
-              <HeyGenInterface onClose={() => setIsOverlayVisible(false)} userId= {userId} />
+              {/* AI Companion (Visible after button click) */}
+              {isAvatarSessionActive && (
+                <div className="w-full h-full flex justify-center items-center">
+                  <HeyGenInterface onClose={handleClose} userId={userId} />
+                </div>
+              )}
             </div>
-          </Draggable>
-        )}
+          </div>
+        </Draggable>
       </div>
     </div>
   );

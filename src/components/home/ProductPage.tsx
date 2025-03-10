@@ -1,4 +1,4 @@
-// ProductPage.tsx
+// ProductPage.tsx (URL-based filtering)
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../cart/CartContext';
@@ -13,7 +13,6 @@ interface Product {
   category: string;
   type: string;
   benefits: string[];
-  // Add other relevant fields
 }
 
 export function ProductPage() {
@@ -21,53 +20,36 @@ export function ProductPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>(productsData);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [filters, setFilters] = useState<{ [key: string]: any }>({});
-
-  // Access the filtered products passed via navigation state
-  const state = location.state as { filteredProducts: Product[] } | undefined;
-  const passedFilteredProducts = state?.filteredProducts || [];
 
   // Helper function to parse query parameters
   const parseFilters = () => {
     const params = new URLSearchParams(location.search);
     const newFilters: { [key: string]: any } = {};
-
-    // Example: ?category=Skincare&type=Sensitive
     params.forEach((value, key) => {
       newFilters[key] = value;
     });
-
     return newFilters;
   };
 
   useEffect(() => {
-    if (passedFilteredProducts.length > 0) {
-      // Scenario 1: Recommendations passed via navigation state
-      console.log('Received filtered products via state:', passedFilteredProducts);
-      setFilteredProducts(passedFilteredProducts);
-      // Optionally, set filters based on passed products if needed
-      // For example, derive common filters from the recommended products
-    } else {
-      // Scenario 2: Apply filters based on URL query parameters
-      const currentFilters = parseFilters();
-      setFilters(currentFilters);
+    const currentFilters = parseFilters();
+    setFilters(currentFilters);
 
-      let updatedProducts = [...productsData];
+    let updatedProducts = [...productsData];
 
-      // Apply filters
-      Object.keys(currentFilters).forEach((key) => {
-        const filterValue = currentFilters[key].toLowerCase();
-        updatedProducts = updatedProducts.filter((product) =>
-          product[key].toLowerCase().includes(filterValue)
-        );
-      });
+    // Apply filters
+    Object.keys(currentFilters).forEach((key) => {
+      const filterValue = currentFilters[key].toLowerCase();
+      updatedProducts = updatedProducts.filter((product) =>
+        String(product[key]).toLowerCase().includes(filterValue) //ensure to string
+      );
+    });
 
-      setFilteredProducts(updatedProducts);
-    }
-  }, [passedFilteredProducts, location.search]);
+    setFilteredProducts(updatedProducts);
+  }, [location.search]); // Only re-run when URL parameters change
 
-  // Calculate total price
   const totalPrice = cart.reduce(
     (total, item) => total + parseFloat(item.price.replace('$', '')) * item.quantity,
     0
@@ -76,7 +58,6 @@ export function ProductPage() {
   return (
     <section className="py-16 bg-neutral-50">
       <div className="container mx-auto px-4">
-        {/* Back Button */}
         <button
           onClick={() => navigate(-1)}
           className="mb-4 px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400"
@@ -87,19 +68,7 @@ export function ProductPage() {
           Our Essentials
         </h1>
 
-        {/* Title Changes Based on Scenario */}
-        {passedFilteredProducts.length > 0 ? (
-          <h1 className="text-4xl font-serif text-center mb-12 text-neutral-800">
-            Recommended Products
-          </h1>
-        ) : (
-          <h1 className="text-4xl font-serif text-center mb-12 text-neutral-800">
-            Our Skincare Essentials
-          </h1>
-        )}
-
-        {/* Display Applied Filters Only if Not Displaying Recommendations */}
-        {passedFilteredProducts.length === 0 && Object.keys(filters).length > 0 && (
+        {Object.keys(filters).length > 0 && (
           <div className="mb-6">
             <h2 className="text-2xl font-semibold mb-2">Applied Filters:</h2>
             <div className="flex flex-wrap gap-2">
@@ -129,7 +98,7 @@ export function ProductPage() {
               <div
                 key={product.id}
                 className="bg-white p-6 rounded-lg shadow-lg cursor-pointer"
-                onClick={() => navigate(`/product/${product.id}`)}
+                onClick={() => navigate(`/product/${product.id}`)} // Correct navigation
               >
                 <img
                   src={product.image}
@@ -151,7 +120,7 @@ export function ProductPage() {
                   </span>
                   <button
                     onClick={(e) => {
-                      e.stopPropagation(); // Prevent triggering the parent click
+                      e.stopPropagation();
                       addToCart({
                         id: product.id,
                         name: product.name,
@@ -170,7 +139,6 @@ export function ProductPage() {
           )}
         </div>
 
-        {/* Cart Summary Section */}
         <div className="mt-16 bg-white p-6 rounded-lg shadow-lg">
           <h2 className="text-2xl font-medium text-neutral-800 mb-4">Cart Summary</h2>
           <ul className="mb-4">
@@ -195,6 +163,7 @@ export function ProductPage() {
           </div>
         </div>
       </div>
+      
     </section>
   );
 }
