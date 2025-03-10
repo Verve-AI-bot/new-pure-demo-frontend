@@ -79,7 +79,7 @@ function App({ userId }) {
                   />
                   {/* Tiny Start Button on top of video */}
                   <button
-                    className="absolute bottom-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
+                    className="absolute bottom-2 right-2 bg-orange-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-orange-700 transition"
                     onClick={handleStart}
                   >
                     ▶

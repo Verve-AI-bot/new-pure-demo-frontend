@@ -22,6 +22,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
   const [isMicOn, setIsMicOn] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false); // Loader state
   const [startTime, setStartTime] = useState<Date | null>(null); // Track session start time
+  const [currentMessageIndex, setCurrentMessageIndex] = useState(0); // Index for quirky messages
 
 
   const [productRecommendations, setProductRecommendations] = useState<{ id: number; name: string; description: string; image: string }[]>([]);
@@ -71,7 +72,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     'Clar\\s*ifying\\s*Shampoo': 'Clarifying Shampoo',
   'Her\\s*bal\\s*Body\\s*Wash': 'Herbal Body Wash'
 
-  };  
+  };
   const cleanText = (text: string, replacements: Record<string, string>) => {
     let cleanedText = text;
     // Apply replacements for split words or patterns
@@ -123,7 +124,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
       });
       setDialogOpen(true);
       setAvatarStopped(true)
-      
+
     }
   };
 
@@ -220,8 +221,8 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
 
       // Make the avatar greet the user
       await newAvatar.speak({
-        text: 'Great, Can you tell me a bit about your skincare or haircare needs',
-        taskType: TaskType.REPEAT,
+        text: 'Hi',
+        taskType: TaskType.TALK,
       });
       updateStatus('Avatar greeted the user.');
     } catch (error) {
@@ -245,9 +246,9 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
       checkForKeywords(aggregatedMessage); // Perform keyword matching in real-time
     }
   }, [aggregatedMessage]);
-  
 
-  
+
+
 
   const handleStreamReady = (event: any) => {
     updateStatus('Avatar stream is ready.');
@@ -270,7 +271,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     try {
       console.log('Storing conversation log in Firestore...');
       const userDocRef = doc(db, 'conversationSessions', userId);
-  
+
       // Update or merge the conversation log
       await setDoc(
         userDocRef,
@@ -281,13 +282,13 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         },
         { merge: true } // Merge to retain existing data
       );
-  
+
       console.log('Successfully stored conversation log in Firestore.');
     } catch (error) {
       console.error('Error storing conversation log in Firestore:', error);
     }
   };
-  
+
   const handleStreamDisconnected = () => {
     updateStatus('Avatar stream disconnected.');
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -352,7 +353,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     try {
       console.log(`User clicked on product: ${productName} (ID: ${productId})`);
       const userDocRef = doc(db, 'conversationSessions', userId);
-  
+
       // Update the user's document with the clicked product details
       await setDoc(
         userDocRef,
@@ -365,24 +366,24 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         },
         { merge: true } // Merge to retain existing data
       );
-  
+
       console.log('Successfully logged product click in Firestore.');
     } catch (error) {
       console.error('Error logging product click in Firestore:', error);
     }
   };
-  
-  
+
+
   const handleDialogConfirm = (productId: number) => {
     const product = productRecommendations.find((p) => p.id === productId);
     if (product) {
       // Log the product click
       storeProductClickInDB(productId, product.name);
-  
+
       // Navigate to the product page
       const route = `/product/${productId}`;
       navigate(route);
-  
+
       // Clear modal and conversation context
       setAggregatedMessage('');
       setDialogOpen(false);
@@ -390,7 +391,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
       logConversation('user', `Navigating to product page for: ${product.name} (ID: ${productId})`);
     }
   };
-  
+
 
 
   let silenceTimeout;
@@ -399,7 +400,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     clearTimeout(silenceTimeout);
     silenceTimeout = setTimeout(() => {
       handleUserSilence();
-    }, 60000); // Adjust the timeout duration as needed
+    }, 80000); // Adjust the timeout duration as needed
   };
 
   useEffect(() => {
@@ -428,7 +429,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     const delay = setTimeout(() => {
       initializeAvatarSession(); // Call the function after the delay
     }, 10); // 2000ms = 2 seconds
-  
+
     return () => clearTimeout(delay); // Cleanup the timeout if the component unmounts
   }, []);
   const handlePauseResume = async () => {
@@ -446,11 +447,39 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     }
   };
 
+    // Quirky skincare messages
+    const quirkyMessages = [
+    "Loading... Don't worry, we're not applying a snail mask (yet).",
+    "Buffering... like your skin after a good exfoliation!",
+    "Connecting... just like your skin cells after a hydrating serum.",
+    "Almost there... getting ready to glow!",
+    "Loading... finding the perfect moisturizer for this moment.",
+    "Just a sec... even avatars need a beauty routine.",
+    "Hang tight... we're preparing your personalized skincare advice.",
+    "Loading... like a face mask absorbing impurities.",
+    "Be right back... applying digital sunscreen.",
+  ];
+
+    // Cycle through quirky messages while loading
+  useEffect(() => {
+    let intervalId;
+    if (isLoading) {
+      intervalId = setInterval(() => {
+        setCurrentMessageIndex((prevIndex) => (prevIndex + 1) % quirkyMessages.length);
+      }, 3000); // Change message every 3 seconds
+    } else {
+      clearInterval(intervalId); // Clear interval when not loading
+    }
+
+    return () => clearInterval(intervalId); // Cleanup on unmount or isLoading change
+  }, [isLoading]);
+
+
   return (
 <div className="fixed top-4 bottom-2 right-4 w-36 h-56 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
   {isLoading && (
     <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-70">
-      <div className="loader animate-spin w-8 h-8 border-2 border-gray-400 border-t-transparent rounded-full"></div>
+        <p className="text-sm text-gray-600 mt-2">{quirkyMessages[currentMessageIndex]}</p> {/* Display quirky message */}
     </div>
   )}
 
@@ -465,7 +494,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     />
   )}
 
-  
+
         {/* End Session Button */}
         {isVideoVisible && (
           <button
@@ -482,12 +511,12 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         )}
                    {isVideoVisible && (
         <button
-          className="absolute bottom-2 right-2 bg-orange-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
+          className="absolute bottom-2 right-2 bg-orange-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-orange-700 transition"
           onClick={handlePauseResume}
         >
           {isMicOn ? "⏸" : "▶"}
         </button>
-      )} 
+      )}
         {/* <>
       <div>
         <h2>Conversation Logs</h2>
@@ -500,7 +529,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         </ul>
       </div>
 </>
-  
+
         {/* Product Recommendation Modal */}
         {dialogOpen && productRecommendations.length > 0 && (
           <Modal
@@ -534,7 +563,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             >
               ✕
             </button>
- 
+
           </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {productRecommendations.map((product) => (
@@ -569,4 +598,4 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         )}
      </div>
   );
-};  
+};
