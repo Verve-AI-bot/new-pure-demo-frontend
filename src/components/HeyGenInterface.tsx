@@ -436,8 +436,8 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     if (!avatar) return;
     try {
       if (isMicOn) {
-        await avatar.interrupt()
         await avatar.closeVoiceChat();
+        await avatar.interrupt()
         setIsMicOn(false);
       } else {
         await avatar.startVoiceChat();
