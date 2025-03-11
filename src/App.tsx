@@ -12,6 +12,7 @@ import { CartProvider } from "./components/cart/CartContext";
 import { CartPage } from "./components/cart/CartPage";
 import { ProductsByCollection } from "./components/home/ProductsByCollection";
 import { CartOverlay } from "./components/cart/CartOverlay";
+import ProductComparisonPage from "./components/home/ProductComparison";
 import { v4 as uuidv4 } from "uuid";
 
 function App({ userId }) {
@@ -56,6 +57,7 @@ function App({ userId }) {
               <Route path="/contactus" element={<ContactUs />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
+<Route path="/compare/:type" element={<ProductComparisonPage />} />
             </Routes>
           </main>
         </div>
