@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef ,} from "react";
 import Draggable from "react-draggable";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Header } from "./components/layout/Header";
@@ -14,6 +14,8 @@ import { ProductsByCollection } from "./components/home/ProductsByCollection";
 import { CartOverlay } from "./components/cart/CartOverlay";
 import ProductComparisonPage from "./components/home/ProductComparison";
 import { v4 as uuidv4 } from "uuid";
+import ScrollToTop from "./components/ScrollToTop";
+import GPTResponder from "./components/GPTResponder";
 
 function App({ userId }) {
   const [isAvatarSessionActive, setIsAvatarSessionActive] = useState(false);
@@ -61,42 +63,7 @@ function App({ userId }) {
             </Routes>
           </main>
         </div>
-
-        {/* Draggable Video & AI Assistant Container */}
-   <Draggable>
-     <div className="fixed bottom-20 right-5 w-40 h-56 bg-transparent flex flex-col items-center z-50">
-       <div className="fixed top-4 bottom-2 right-4 w-36 h-56 bg-white rounded-md shadow-lg flex flex-col items-center z-50"> {/* This div is key */}
-         {/* Static Video */}
-         {!isAvatarSessionActive && (
-           <div className="relative w-full h-full"> {/*  Set w-full h-full here too */}
-             <video
-               ref={videoRef}
-               src="/june.mp4"
-               className="w-full h-full rounded-md shadow-lg object-cover" // Keep w-full h-full
-               autoPlay
-               loop
-               muted
-               playsInline
-               aria-label="Static Avatar Video"
-             />
-             <button
-               className="absolute bottom-2 right-2 bg-orange-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-orange-700 transition"
-               onClick={handleStart}
-             >
-               ▶
-             </button>
-           </div>
-         )}
-
-         {/* AI Companion */}
-         {isAvatarSessionActive && (
-           <div className="w-full h-full flex justify-center items-center"> {/* Set w-full h-full here */}
-             <HeyGenInterface onClose={handleClose} userId={userId} />
-           </div>
-         )}
-       </div>
-     </div>
-   </Draggable>
+        <GPTResponder/>
       </div>
     </div>
   );
@@ -109,6 +76,7 @@ function AppWrapper() {
   return (
     <CartProvider>
       <BrowserRouter>
+      <ScrollToTop />
         <App userId={userId} />
       </BrowserRouter>
     </CartProvider>
