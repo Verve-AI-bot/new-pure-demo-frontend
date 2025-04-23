@@ -16,6 +16,7 @@ import ProductComparisonPage from "./components/home/ProductComparison";
 import { v4 as uuidv4 } from "uuid";
 import ScrollToTop from "./components/ScrollToTop";
 import GPTResponder from "./components/GPTResponder";
+import VoiceAgentConnector from "./components/AudioAgent";
 
 function App({ userId }) {
   const [isAvatarSessionActive, setIsAvatarSessionActive] = useState(false);
@@ -59,11 +60,12 @@ function App({ userId }) {
               <Route path="/contactus" element={<ContactUs />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
-<Route path="/compare/:type" element={<ProductComparisonPage />} />
+              <Route path="/compare/:type" element={<ProductComparisonPage />} />
             </Routes>
           </main>
         </div>
         <GPTResponder/>
+        <VoiceAgentConnector/>
       </div>
     </div>
   );

@@ -13,8 +13,12 @@
     "eject": "react-scripts eject"
   },
   "dependencies": {
+    "@daily-co/daily-js": "^0.78.0",
     "@heygen/streaming-avatar": "^2.0.8",
     "@livekit/react-native": "^2.4.3",
+    "@pipecat-ai/client-js": "^0.3.5",
+    "@pipecat-ai/daily-transport": "^0.3.10",
+    "@pipecat-ai/react-native-daily-transport": "^0.3.2",
     "clsx": "^2.1.0",
     "dotenv": "^16.4.7",
     "firebase": "^11.1.0",
