@@ -2,6 +2,22 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import pdata from "../components/products.json";
 
+// Generate a unique session ID
+const generateSessionId = () => {
+  return `session${Math.random().toString(36).substring(2, 15)}`;
+};
+
+// Get or create a session ID for the user
+const getOrCreateSessionId = () => {
+  const storedSessionId = localStorage.getItem('chatSessionId');
+  if (storedSessionId) {
+    return storedSessionId;
+  }
+  const newSessionId = generateSessionId();
+  localStorage.setItem('chatSessionId', newSessionId);
+  return newSessionId;
+};
+
 // TypingEffect Component
 const TypingEffect = ({
   text,
@@ -96,18 +112,22 @@ const GPTResponder: React.FC = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [isTypingDone, setIsTypingDone] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [responseIndex, setResponseIndex] = useState(0);
   const [followUp, setFollowUp] = useState("");
   const [isFollowUpTyping, setIsFollowUpTyping] = useState(false);
+  const [sessionId, setSessionId] = useState<string>("");
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
-  const fakeResponses = [
-    "Frizzy hair can be tricky! How does your scalp feel? And do you also get any hair fall?",
-    "In that case, I recommend <strong>Gentle Hair Mask</strong> with shea butter to deeply nourish your ends and <strong>Clarifying Shampoo</strong> with Tea Tree Oil for a refreshing cleanse.",
-  ];
+  // Initialize or retrieve session ID when component mounts
+  useEffect(() => {
+    const currentSessionId = getOrCreateSessionId();
+    setSessionId(currentSessionId);
+    
+    // Optional: Log the session start
+    console.log('Chat session initialized:', currentSessionId);
+  }, []);
 
   useEffect(() => {
     const followUpMessage = location.state?.followUpMessage;
@@ -125,22 +145,36 @@ const GPTResponder: React.FC = () => {
   }, [location.state]);
 
   const handleSend = async () => {
-    if (!userInput.trim()) return;
+    if (!userInput.trim() || !sessionId) return;
 
     setIsTypingDone(false);
     setFollowUp("");
     setGptOutput("");
 
-    const response = await fakeGptApi(responseIndex);
-    setGptOutput(response);
-    setResponseIndex((prev) => (prev + 1) % fakeResponses.length);
-    setIsTyping(true);
-  };
+    try {
+      const response = await fetch(`https://textagentbaseline.onrender.com/chat/${sessionId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          message: userInput,
+          sessionId: sessionId // Include session ID in the request body as well
+        }),
+      });
 
-  const fakeGptApi = async (index: number): Promise<string> => {
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(fakeResponses[index]), 300);
-    });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      setGptOutput(data.response);
+      setIsTyping(true);
+    } catch (error) {
+      console.error('Error:', error);
+      setGptOutput("Sorry, I'm having trouble connecting right now. Please try again later.");
+      setIsTyping(true);
+    }
   };
 
   const handleTypingDone = () => {
@@ -148,7 +182,8 @@ const GPTResponder: React.FC = () => {
     setIsTypingDone(true);
     setIsFollowUpTyping(false);
 
-    if (gptOutput.includes("Clarifying Shampoo")) {
+    // Check if the response contains product recommendations
+    if (gptOutput.toLowerCase().includes("recommend") || gptOutput.toLowerCase().includes("suggest")) {
       setTimeout(() => setShowModal(true), 500);
     }
   };
@@ -165,15 +200,35 @@ const GPTResponder: React.FC = () => {
 
   const handleDialogConfirm = (productId: number) => {
     setShowModal(false);
-    const followUpMessage =
-      "Enriched with aloe vera and tea tree oil, it will balance your scalp and prevent hairfall.";
+    const followUpMessage = "Would you like to know more about this product?";
     navigate(`/product/${productId}`, {
       state: { followUpMessage },
     });
   };
 
+  // Add a function to handle session reset
+  const resetSession = () => {
+    const newSessionId = generateSessionId();
+    localStorage.setItem('chatSessionId', newSessionId);
+    setSessionId(newSessionId);
+    setGptOutput("");
+    setUserInput("");
+    setIsTyping(false);
+    setIsTypingDone(false);
+    setFollowUp("");
+    setIsFollowUpTyping(false);
+  };
+
   return (
     <div className="fixed bottom-4 left-2 right-2 sm:left-auto sm:right-6 z-50 max-w-[22rem] w-full mx-auto">
+      <div className="mb-2 flex justify-end">
+        <button
+          onClick={resetSession}
+          className="text-xs text-gray-500 hover:text-gray-700 underline"
+        >
+          Start New Chat
+        </button>
+      </div>
       <div
         className={`relative w-full bg-white border border-gray-300 shadow-md px-4 pr-12 transition-all
           ${
@@ -214,8 +269,7 @@ const GPTResponder: React.FC = () => {
                 onDone={handleTypingDone}
               />
             ) : (
-              <><span dangerouslySetInnerHTML={{ __html: gptOutput || followUp }} />
-</>
+              <span dangerouslySetInnerHTML={{ __html: gptOutput || followUp }} />
             )}
           </div>
         )}
@@ -231,30 +285,27 @@ const GPTResponder: React.FC = () => {
               : "bg-black hover:bg-gray-900"
           }`}
         >
-{isTypingDone ? (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    className="w-5 h-5"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M3 10l7-7v4c6.627 0 10 2.239 11 9-2-4-6-5-11-5v4l-7-7z"
-    />
-  </svg>
-) : (
-  "✓"
-)}
-
-
+          {isTypingDone ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 10l7-7v4c6.627 0 10 2.239 11 9-2-4-6-5-11-5v4l-7-7z"
+              />
+            </svg>
+          ) : (
+            "✓"
+          )}
         </button>
       </div>
 
-      {/* Modal remains unchanged */}
       <RecommendationModal
         show={showModal}
         onClose={() => setShowModal(false)}
@@ -263,4 +314,5 @@ const GPTResponder: React.FC = () => {
     </div>
   );
 };
+
 export default GPTResponder;
