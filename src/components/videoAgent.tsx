@@ -149,9 +149,7 @@ export default function VideoAgent() {
     });
 
     
-    // const socket = new WebSocket(`wss://videoagentbaseline-t3jk.onrender.com/user-audio-input?${pipecatParams}`);
-
-    const socket = new WebSocket(`wss://videoagent.onrender.com/user-audio-input?${pipecatParams}`);
+    const socket = new WebSocket(`wss://videoagentbaseline-t3jk.onrender.com/user-audio-input?${pipecatParams}`);
 
     socket.addEventListener('open', () => {
       console.log('Audio WebSocket connection established');
