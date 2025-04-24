@@ -152,7 +152,8 @@ const GPTResponder: React.FC = () => {
     setGptOutput("");
 
     try {
-      const response = await fetch(`https://textagentbaseline.onrender.com/chat/${sessionId}`, {
+      
+      const response = await fetch(`https://textagentbaseline-kekj.onrender.com/chat/${sessionId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
