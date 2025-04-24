@@ -17,6 +17,7 @@ import { v4 as uuidv4 } from "uuid";
 import ScrollToTop from "./components/ScrollToTop";
 import GPTResponder from "./components/GPTResponder";
 import VoiceAgentConnector from "./components/AudioAgent";
+import VideoAgent from "./components/videoAgent";
 
 interface AppProps {
   userId: string;
@@ -48,7 +49,7 @@ function App({ userId }: AppProps) {
               <Route path="/collections" element={<FeaturedCollections />} />
               <Route path="/about" element={<BrandStory />} />
               <Route path="/shop" element={<ProductPage />} />
-              <Route path="/contactus" element={<ContactUs />} />
+              <Route path="/contactus" element={<VideoAgent />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
               <Route path="/compare/:type" element={<ProductComparisonPage />} />
