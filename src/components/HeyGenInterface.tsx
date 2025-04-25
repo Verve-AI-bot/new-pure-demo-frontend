@@ -25,12 +25,6 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
     const [productRecommendations, setProductRecommendations] = useState<{ id: number; name: string; description: string; image: string }[]>([]);
 
-    // New state variables for comparison/category modal
-    const [comparisonDialogOpen, setComparisonDialogOpen] = useState(false);
-    const [comparisonDialogType, setComparisonDialogType] = useState<"compare" | "category">("compare"); // Default to compare
-    const [comparisonDialogData, setComparisonDialogData] = useState<{ keywords?: string[], categoryType?: string }>({});
-
-
     const navigate = useNavigate();
 
     const keywordActions: Record<string, string> = productData.reduce((actions, product) => {
@@ -113,61 +107,8 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         /body wash/i,
     ];
 
-    const extractCategory = (text: string) => {
-        for (const regex of categoryKeywords) {
-            if (regex.test(text)) {
-                const match = text.match(regex);
-                if (match) {
-                    // Remove the trailing 's' if present, to singularize (e.g., "serums" -> "serum")
-                    return match[0].replace(/s$/, '');
-                }
-            }
-        }
-        return null; // Or a default category if appropriate
-    };
 
-    const checkForComparisonAndCategory = (text: string) => {
-        const cleanedText = cleanText(text, replacements);
-        const lowercasedText = cleanedText.toLowerCase();
 
-        // Check for comparison keywords
-        let comparisonMatch = false;
-        for (const regex of comparisonKeywords) {
-            if (regex.test(lowercasedText)) {
-                comparisonMatch = true;
-                break;
-            }
-        }
-
-        // Check for category keywords
-        let categoryMatch = false;
-        let matchedCategory: string | null = null;
-        for (const regex of categoryKeywords) {
-            if (regex.test(lowercasedText)) {
-                categoryMatch = true;
-                matchedCategory = extractCategory(lowercasedText)
-                break;
-            }
-        }
-
-        if (comparisonMatch) {
-            // Extract specific products mentioned for comparison
-            const matchedProducts = Object.keys(keywordActions).filter(keyword =>
-                new RegExp(`\\b${keyword}\\b`, 'i').test(lowercasedText)
-            );
-
-            setComparisonDialogType("compare");
-            setComparisonDialogData({ keywords: matchedProducts });
-            setComparisonDialogOpen(true);
-            setAvatarStopped(true);
-        } else if (categoryMatch && matchedCategory) {
-            setComparisonDialogType("category");
-            setComparisonDialogData({ categoryType: matchedCategory });
-            setComparisonDialogOpen(true);
-            setAvatarStopped(true);
-
-        }
-    };
     const checkForKeywords = (text: string) => {
         const cleanedText = cleanText(text, replacements);
         const lowercasedText = cleanedText.toLowerCase();
@@ -197,23 +138,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         console.log(`[Debug: ${timestamp}] ${message}`);
     };
 
-    const handleDialogClose = () => {
-        setDialogOpen(false);
-        setProductRecommendations([]);
-        setAggregatedMessage('');
-    };
 
-    const handleComparisonDialogClose = () => {
-        setComparisonDialogOpen(false);
-        setComparisonDialogData({});
-        setAggregatedMessage('');
-    };
-
-    const handleComparisonDialogConfirm = () => {
-
-        navigate(`/compare/serum`);
-        handleComparisonDialogClose();
-    };
 
     const fetchAccessToken = async (): Promise<string> => {
         const apiKey = import.meta.env.VITE_HEYGEN_API_KEY;
@@ -318,7 +243,6 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     useEffect(() => {
         if (aggregatedMessage.trim()) {
             checkForKeywords(aggregatedMessage);
-            checkForComparisonAndCategory(aggregatedMessage);
         }
     }, [aggregatedMessage]);
 
@@ -412,18 +336,6 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         }
     };
 
-    const handleDialogConfirm = (productId: number) => {
-        const product = productRecommendations.find((p) => p.id === productId);
-        if (product) {
-            storeProductClickInDB(productId, product.name);
-            const route = `/product/${productId}`;
-            navigate(route);
-            setAggregatedMessage('');
-            setDialogOpen(false);
-            setProductRecommendations([]);
-            logConversation('user', `Navigating to product page for: ${product.name} (ID: ${productId})`);
-        }
-    };
 
     let silenceTimeout;
 
@@ -475,7 +387,14 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             console.error("Error pausing/resuming:", error); // More specific error logging
         }
     };
-
+    useEffect(() => {
+        if (productRecommendations.length > 0) {
+            navigate("/recommendations", {
+                state: { message: "Here are some recommendations for you!", recommendations: productRecommendations },
+            });
+        }
+    }, [productRecommendations, navigate]);
+    
     const quirkyMessages = [
         "Loading... Don't worry, we're not applying a snail mask (yet). 🐌😜",
         "Buffering... like your skin after a good exfoliation! ✨🧖‍♀️",
@@ -534,109 +453,6 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
                     {isMicOn ? "⏸" : "▶"}
                 </button>
             )}
-
-            {/* Product Recommendation Modal */}
-            {dialogOpen && productRecommendations.length > 0 && (
-                <Modal
-                    isOpen={dialogOpen}
-                    onRequestClose={handleDialogClose}
-                    contentLabel="Recommended Products"
-                    style={{
-                        overlay: { backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 1000 },
-                        content: {
-                            top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '90%',
-                            maxWidth: '600px', borderRadius: '8px', padding: '20px', boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                        },
-                    }}
-                >
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="text-2xl font-bold text-gray-800">Recommended Products</h3>
-                        <button onClick={handleDialogClose} className="text-gray-600 hover:text-gray-800 focus:outline-none" aria-label="Close Modal">✕</button>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {productRecommendations.map((product) => (
-                            <div key={product.id} className="p-4 border rounded-lg shadow-md">
-                                <div className="w-full h-48 flex justify-center items-center overflow-hidden mb-4">
-                                    <img src={product.image} alt={product.name} className="object-cover h-full w-full rounded-lg" />
-                                </div>
-                                <h4 className="text-lg font-semibold text-gray-700">{product.name}</h4>
-                                <p className="text-sm text-gray-600">{product.description}</p>
-                                <button onClick={() => handleDialogConfirm(product.id)} className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition w-full">View Details</button>
-                            </div>
-                        ))}
-                    </div>
-                    <div className="flex justify-end mt-4">
-                        <button onClick={handleDialogClose} className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition">Close</button>
-                    </div>
-                </Modal>
-            )}
-
-            {/* Comparison/Category Modal */}
-            <Modal
-    isOpen={comparisonDialogOpen}
-    onRequestClose={handleComparisonDialogClose}
-    contentLabel="Comparison/Category Information"
-    style={{
-        overlay: {
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            zIndex: 1000,
-        },
-        content: {
-            top: 'auto',           // Remove top positioning
-            left: 'auto',          // Remove left positioning
-            right: '20px',         // Position from the right
-            bottom: '20px',        // Position from the bottom
-            transform: 'none',     // Remove centering transform
-            width: 'auto',         // Automatic width based on content
-            maxWidth: '300px',    // Limit maximum width
-            borderRadius: '8px',
-            padding: '16px',       // Reduced padding
-            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)', // Subtler shadow
-            border: 'none',        // Remove border
-            overflow: 'hidden',   // prevent scrollbar
-        },
-    }}
->
-    <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-gray-800"> {/* Reduced font size */}
-            {comparisonDialogType === "compare" ? "Compare?" : "Category?"}  {/* Simplified title */}
-        </h2>
-        <button
-            onClick={handleComparisonDialogClose}
-            className="text-gray-600 hover:text-gray-800 focus:outline-none"
-            aria-label="Close Modal"
-        >
-            ✕
-        </button>
-    </div>
-
-    {/*  Content (simplified) */}
-   {comparisonDialogType === "compare" && comparisonDialogData.keywords && (
-        <p className="text-sm text-gray-700 mt-2"> {/* Reduced font and added margin */}
-          Do you want to compare Serums?
-        </p>
-    )}
-    {comparisonDialogType === "category" && comparisonDialogData.categoryType && (
-         <p className="text-sm text-gray-700 mt-2">
-            Do you want to view {comparisonDialogData.categoryType}?
-         </p>
-    )}
-
-    <div className="flex justify-end mt-4">
-        <button
-            onClick={handleComparisonDialogConfirm}
-            className="px-3 py-1 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 transition"  // Smaller button
-        >
-            Yes
-        </button>
-        <button
-          onClick={handleComparisonDialogClose}
-          className='px-3 py-1 ml-2 bg-gray-300 text-gray-800 rounded-md text-sm hover:bg-gray-400 transition'
-        >
-            No
-        </button>
-    </div>
-</Modal>
         </div>
     );
 };

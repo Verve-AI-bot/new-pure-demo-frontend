@@ -17,7 +17,6 @@ import { v4 as uuidv4 } from "uuid";
 import ScrollToTop from "./components/ScrollToTop";
 import GPTResponder from "./components/GPTResponder";
 import VoiceAgentConnector from "./components/AudioAgent";
-import VideoAgent from "./components/videoAgent";
 
 import RecommendationPanelPage from "./components/RecommendationPanelPage";
 interface AppProps {
@@ -95,7 +94,7 @@ function App({ userId }: AppProps) {
 
         {!showSelectionDialog && (
           <>
-            {selectedInterface === 'heygen' && <VideoAgent onClose={() => setShowSelectionDialog(true)} />}
+            {selectedInterface === 'heygen' && <HeyGenInterface userId="test" onClose={() => setShowSelectionDialog(true)} />}
             {selectedInterface === 'text' && <GPTResponder />}
             {selectedInterface === 'audio' && <VoiceAgentConnector />}
           </>
