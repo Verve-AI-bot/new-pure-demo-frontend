@@ -2,19 +2,31 @@ import React, { useState, useRef, useEffect } from 'react';
 import Daily from '@daily-co/daily-js';
 import { Room } from 'livekit-client';
 
-export default function VideoAgent() {
-  const [avatarID, setAvatarID] = useState('June_HR_public');
-  const [voiceID, setVoiceID] = useState('');
-  const [taskInput, setTaskInput] = useState('');
+const funMessages = [
+  'Summoning your virtual assistant...',
+  'Loading some cool AI magic...',
+  'Warming up the circuits...',
+  'Almost there, hang tight...',
+  'Assembling the digital charisma...',
+];
+
+export default function VideoAgent({ onClose }: { onClose?: () => void }) {
+  const [avatarID] = useState('June_HR_public');
+  const [voiceID] = useState('');
   const [status, setStatus] = useState('');
-  const videoRef = useRef(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
+  const [isMicOn, setIsMicOn] = useState(true);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const initialized = useRef(false);
 
   const API_CONFIG = {
     apiKey: "NGZiNTliNTEwODRkNGM0Zjg1ODUyMDkyYTgyZGFhOTItMTczMzAxODI1Nw==",
     serverUrl: "https://api.heygen.com",
   };
 
-  const session = useRef({});
+  const session = useRef<any>({});
   const mediaStream = useRef(new MediaStream());
   const room = useRef<Room | null>(null);
   const webSocket = useRef<WebSocket | null>(null);
@@ -73,6 +85,7 @@ export default function VideoAgent() {
         video_encoding: 'H264',
       }),
     });
+
     const data = await res.json();
     session.current.info = data.data;
     updateStatus('Session created');
@@ -88,6 +101,7 @@ export default function VideoAgent() {
       ) {
         videoRef.current.srcObject = mediaStream.current;
         updateStatus('Media stream ready');
+        setLoading(false);
       }
     });
 
@@ -113,27 +127,8 @@ export default function VideoAgent() {
       body: JSON.stringify({ session_id: session.current.info.session_id }),
     });
 
-    await room.current.connect(session.current.info.url, session.current.info.access_token);
+    await room.current?.connect(session.current.info.url, session.current.info.access_token);
     updateStatus('Streaming started');
-  };
-
-  const sendText = async (text: string, taskType = 'talk') => {
-    if (!session.current.info) return updateStatus('No active session');
-
-    await fetch(`${API_CONFIG.serverUrl}/v1/streaming.task`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.current.token}`,
-      },
-      body: JSON.stringify({
-        session_id: session.current.info.session_id,
-        text,
-        task_type: taskType,
-      }),
-    });
-
-    updateStatus(`Sent text (${taskType}): ${text}`);
   };
 
   const startAudioStream = () => {
@@ -148,7 +143,6 @@ export default function VideoAgent() {
       realtime_endpoint: session.current.info.realtime_endpoint,
     });
 
-    
     const socket = new WebSocket(`wss://videoagentbaseline-t3jk.onrender.com/user-audio-input?${pipecatParams}`);
 
     socket.addEventListener('open', () => {
@@ -158,42 +152,119 @@ export default function VideoAgent() {
   };
 
   const closeSession = async () => {
-    if (!session.current.info) return updateStatus('No active session');
-
-    await fetch(`${API_CONFIG.serverUrl}/v1/streaming.stop`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.current.token}`,
-      },
-      body: JSON.stringify({ session_id: session.current.info.session_id }),
-    });
-
+    if (!session.current.info) {
+      updateStatus('No active session');
+      return;
+    }
+  
+    try {
+      await fetch(`${API_CONFIG.serverUrl}/v1/streaming.stop`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.current.token}`,
+        },
+        body: JSON.stringify({ session_id: session.current.info.session_id }),
+      });
+  
+      updateStatus('Streaming stopped');
+    } catch (err) {
+      console.error('Failed to stop streaming:', err);
+    }
+  
+    // Clean up Daily (audio)
+    try {
+      if (dailyCall.current) {
+        await dailyCall.current.leave();
+        await dailyCall.current.destroy();
+        dailyCall.current = null;
+        updateStatus('Daily audio session ended');
+      }
+    } catch (err) {
+      console.error('Error cleaning up Daily call:', err);
+    }
+  
+    // Clean up LiveKit
     webSocket.current?.close();
     room.current?.disconnect();
+  
+    // Clean up video
     if (videoRef.current) videoRef.current.srcObject = null;
+    mediaStream.current = new MediaStream();
+  
+    // Reset session
     session.current = {};
-    updateStatus('Session closed');
+    setLoading(true);
+    updateStatus('Session fully closed');
   };
-
-  // ✅ Prevent duplicate initialization in Strict Mode
-  const initialized = useRef(false);
+  
+  const toggleMic = async () => {
+    try {
+      if (isMicOn) {
+        await dailyCall.current?.setLocalAudio(false);
+        updateStatus('Mic turned off');
+      } else {
+        await dailyCall.current?.setLocalAudio(true);
+        updateStatus('Mic turned on');
+      }
+      setIsMicOn((prev) => !prev);
+    } catch (error) {
+      console.error("Mic toggle error:", error);
+    }
+  };
 
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
+
+    const interval = setInterval(() => {
+      setLoadingMsgIndex((prev) => (prev + 1) % funMessages.length);
+    }, 2500);
 
     const initialize = async () => {
       await createNewSession();
       await startStreaming();
       startAudioStream();
     };
+
     initialize();
+
+    return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="max-w-3xl mx-auto bg-white p-5 rounded-lg shadow-md">
-      <video ref={videoRef} className="w-full max-h-[400px] border rounded-lg my-5" autoPlay></video>
+    <div className="fixed top-4 bottom-2 right-4 w-36 h-56 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
+      {loading && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white bg-opacity-80 rounded-md z-10">
+          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500"></div>
+          <p className="text-sm text-gray-600 mt-4 px-4 text-center">{funMessages[loadingMsgIndex]}</p>
+        </div>
+      )}
+
+      <video
+        ref={videoRef}
+        className="w-36 h-56 rounded-md shadow-lg object-cover"
+        autoPlay
+        playsInline
+        aria-label="Video feed"
+      />
+
+      <button
+        onClick={async () => {
+          await closeSession();
+          if (onClose) onClose();
+        }}
+        className="absolute top-2 right-2 bg-gray-100 text-gray-800 px-1.5 py-0.5 text-xs rounded-full shadow-md hover:bg-gray-200 transition z-20"
+      >
+        ✕
+      </button>
+
+      <button
+        onClick={toggleMic}
+        className="absolute bottom-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
+      >
+        {isMicOn ? "⏸" : "▶"}
+      </button>
     </div>
   );
 }

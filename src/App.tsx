@@ -50,7 +50,7 @@ function App({ userId }: AppProps) {
               <Route path="/collections" element={<FeaturedCollections />} />
               <Route path="/about" element={<BrandStory />} />
               <Route path="/shop" element={<ProductPage />} />
-              <Route path="/contactus" element={<VideoAgent />} />
+              <Route path="/contactus" element={<ContactUs />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
               <Route path="/compare/:type" element={<ProductComparisonPage />} />
@@ -95,7 +95,7 @@ function App({ userId }: AppProps) {
 
         {!showSelectionDialog && (
           <>
-            {selectedInterface === 'heygen' && <HeyGenInterface userId={userId} onClose={() => setShowSelectionDialog(true)} />}
+            {selectedInterface === 'heygen' && <VideoAgent onClose={() => setShowSelectionDialog(true)} />}
             {selectedInterface === 'text' && <GPTResponder />}
             {selectedInterface === 'audio' && <VoiceAgentConnector />}
           </>
