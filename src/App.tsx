@@ -19,6 +19,7 @@ import GPTResponder from "./components/GPTResponder";
 import VoiceAgentConnector from "./components/AudioAgent";
 import VideoAgent from "./components/videoAgent";
 
+import RecommendationPanelPage from "./components/RecommendationPanelPage";
 interface AppProps {
   userId: string;
 }
@@ -53,6 +54,8 @@ function App({ userId }: AppProps) {
               <Route path="/cart" element={<CartPage />} />
               <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
               <Route path="/compare/:type" element={<ProductComparisonPage />} />
+              <Route path="/recommendations" element={<RecommendationPanelPage />} />
+
             </Routes>
           </main>
         </div>
