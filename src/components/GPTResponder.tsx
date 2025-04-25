@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import pdata from "../components/products.json";
-import { Send } from "lucide-react"; // Add this at the top of your file
-
+import { Send } from "lucide-react";
 
 const generateSessionId = () =>
   `session${Math.random().toString(36).substring(2, 15)}`;
@@ -15,17 +14,9 @@ const getOrCreateSessionId = () => {
   return newSessionId;
 };
 
-const TypingEffect = ({
-  text,
-  onDone,
-  speed = 30,
-}: {
-  text: string;
-  onDone?: () => void;
-  speed?: number;
-}) => {
+const TypingEffect = ({ text, onDone, speed = 30 }) => {
   const [displayedText, setDisplayedText] = useState("");
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef(null);
 
   useEffect(() => {
     let currentIndex = 0;
@@ -54,13 +45,13 @@ const TypingEffect = ({
   return <span dangerouslySetInnerHTML={{ __html: displayedText }} />;
 };
 
-const GPTResponder: React.FC = () => {
+const GPTResponder = () => {
   const [userInput, setUserInput] = useState("");
   const [gptOutput, setGptOutput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isTypingDone, setIsTypingDone] = useState(false);
-  const [sessionId, setSessionId] = useState<string>("");
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [sessionId, setSessionId] = useState("");
+  const textareaRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -92,16 +83,13 @@ const GPTResponder: React.FC = () => {
         setIsTyping(true);
       }
 
-      // Check for product mentions
       const mentionedProducts = pdata.filter((product) =>
         data.response.toLowerCase().includes(product.name.toLowerCase())
       );
+
       if (mentionedProducts.length > 0) {
         navigate("/recommendations", {
-          state: {
-            message: data.response,
-            recommendations: mentionedProducts,
-          },
+          state: { message: data.response, recommendations: mentionedProducts },
         });
       }
     } catch (error) {
@@ -117,18 +105,22 @@ const GPTResponder: React.FC = () => {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 px-4 pb-4 z-50 w-full max-w-md mx-auto">
-{(isTyping || isTypingDone) && (
-        <div className="mb-2 flex justify-start">
-          <div className="bg-indigo-50 border-l-4 border-indigo-400 rounded-2xl shadow-sm p-4 max-w-xs sm:max-w-sm">
-            <div className="text-sm text-indigo-900 font-medium leading-relaxed">
-              {isTyping ? (
-                <TypingEffect text={gptOutput} onDone={handleTypingDone} />
-              ) : (
-                <span dangerouslySetInnerHTML={{ __html: gptOutput }} />
-              )}
-            </div>
-          </div>
-        </div>
+      {(isTyping || isTypingDone) && (
+        <div className="mb-1 flex justify-start">
+  <div className="w-full rounded-full bg-gradient-to-r from-indigo-300 via-blue-300 to-green-300 p-[2px]">
+    <div className="bg-white rounded-full px-4 py-2">
+      <div className="text-sm text-gray-800 font-medium leading-relaxed break-words">
+        {isTyping ? (
+          <TypingEffect text={gptOutput} onDone={handleTypingDone} />
+        ) : (
+          <span dangerouslySetInnerHTML={{ __html: gptOutput }} />
+        )}
+      </div>
+    </div>
+  </div>
+</div>
+
+    
       )}
 
       <div className="relative bg-white border border-gray-300 rounded-full px-4 py-2 flex items-center">
@@ -140,20 +132,19 @@ const GPTResponder: React.FC = () => {
           placeholder="Type your message..."
           className="flex-1 bg-transparent resize-none text-base font-medium focus:outline-none"
           style={{ height: "1.25rem", maxHeight: "6rem" }}
-          disabled={isTyping} // optional
+          disabled={isTyping}
           onInput={(e) => {
             e.currentTarget.style.height = "auto";
             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
           }}
         />
-<button
-  onClick={handleSend}
-  disabled={isTyping}
-  className="ml-2 w-10 h-10 rounded-full flex items-center justify-center bg-gray-200 hover:bg-gray-300 disabled:opacity-50"
->
-  <Send className="w-5 h-5 text-black" />
-</button>
-
+        <button
+          onClick={handleSend}
+          disabled={isTyping}
+          className="ml-2 w-10 h-10 rounded-full flex items-center justify-center bg-gray-200 hover:bg-gray-300 disabled:opacity-50"
+        >
+          <Send className="w-5 h-5 text-black" />
+        </button>
       </div>
     </div>
   );

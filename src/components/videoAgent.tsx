@@ -55,7 +55,7 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
       session_id: sessionId,
       session_token: session.current.token,
       silence_response: 'false',
-      opening_text: 'Hello, how can I help you?',
+      opening_text: 'Welcome to Pure Skincare! I’m excited to help you shop. Can you tell me about your skincare or haircare needs?',
       stt_language: 'en',
     });
 
@@ -233,22 +233,22 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
   }, []);
 
   return (
-    <div className="fixed top-4 bottom-2 right-4 w-36 h-56 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
+    <div className="fixed top-4 bottom-2 right-4 w-32 h-52 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
       {loading && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-white bg-opacity-80 rounded-md z-10">
           <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500"></div>
           <p className="text-sm text-gray-600 mt-4 px-4 text-center">{funMessages[loadingMsgIndex]}</p>
         </div>
       )}
-
+  
       <video
         ref={videoRef}
-        className="w-36 h-56 rounded-md shadow-lg object-cover"
+        className="w-32 h-52 rounded-md shadow-lg object-cover"
         autoPlay
         playsInline
         aria-label="Video feed"
       />
-
+  
       <button
         onClick={async () => {
           await closeSession();
@@ -258,7 +258,7 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
       >
         ✕
       </button>
-
+  
       <button
         onClick={toggleMic}
         className="absolute bottom-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
@@ -267,4 +267,5 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
       </button>
     </div>
   );
+  
 }
