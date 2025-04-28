@@ -178,7 +178,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             const session = await newAvatar.createStartAvatar({
                 quality: AvatarQuality.Medium,
                 avatarName: 'June_HR_public',
-                knowledgeId: '0f303045d84e41f797f6b33682577fe0',
+                knowledgeId: '825da15946564e9cb7d885c6b62a3a10',
                 voice: { emotion: VoiceEmotion.EXCITED },
             });
 
@@ -222,7 +222,8 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             await newAvatar.startVoiceChat();
             setIsMicOn(true);
             updateStatus('Microphone turned on automatically.');
-            await newAvatar.speak({ text: 'Hi', taskType: TaskType.TALK });
+          
+            await newAvatar.speak({ text: 'Welcome to Pure Skincare! I’m excited to help you shop. Can you tell me about your skincare or haircare needs?', taskType: TaskType.REPEAT });
             updateStatus('Avatar greeted the user.');
         } catch (error) {
             updateStatus(`Error initializing avatar session: ${String(error)}`);
@@ -418,36 +419,35 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         }
         return () => clearInterval(intervalId);
     }, [isLoading]);
-
     return (
-        <div className="fixed top-4 bottom-2 right-4 w-36 h-56 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
+        <div className="fixed top-3 bottom-2 right-3 w-28 h-44 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
             {isLoading && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white bg-opacity-80 rounded-md">
-                    <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-orange-500"></div>
-                    <p className="text-sm text-gray-600 mt-4 px-4 text-center">{quirkyMessages[currentMessageIndex]}</p>
+                    <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-orange-500"></div>
+                    <p className="text-xs text-gray-600 mt-3 px-2 text-center">{quirkyMessages[currentMessageIndex]}</p>
                 </div>
             )}
-
+    
             {isVideoVisible && (
-                <video ref={videoRef} className="w-36 h-56 rounded-md shadow-lg object-cover" autoPlay aria-label="Video feed" playsInline />
+                <video ref={videoRef} className="w-28 h-44 rounded-md shadow-lg object-cover" autoPlay aria-label="Video feed" playsInline />
             )}
-
+    
             {isVideoVisible && (
                 <button
                     onClick={async () => {
                         await terminateAvatarSession();
                         onClose();
                     }}
-                    className="absolute top-2 right-2 bg-gray-100 text-gray-800 px-1.5 py-0.5 text-xs rounded-full shadow-md hover:bg-gray-200 transition"
+                    className="absolute top-1.5 right-1.5 bg-gray-100 text-gray-800 px-1 py-0.5 text-[10px] rounded-full shadow-md hover:bg-gray-200 transition"
                     style={{ zIndex: 9999 }}
                 >
                     ✕
                 </button>
             )}
-
+    
             {isVideoVisible && (
                 <button
-                    className="absolute bottom-2 right-2 bg-orange-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-orange-700 transition"
+                    className="absolute bottom-1.5 right-1.5 bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-md hover:bg-orange-700 transition"
                     onClick={handlePauseResume}
                 >
                     {isMicOn ? "⏸" : "▶"}
@@ -455,4 +455,5 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             )}
         </div>
     );
+    
 };
