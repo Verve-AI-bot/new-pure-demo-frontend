@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Draggable from "react-draggable";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Header } from "./components/layout/Header";
@@ -13,25 +13,53 @@ import { CartPage } from "./components/cart/CartPage";
 import { ProductsByCollection } from "./components/home/ProductsByCollection";
 import { CartOverlay } from "./components/cart/CartOverlay";
 import ProductComparisonPage from "./components/home/ProductComparison";
-import { v4 as uuidv4 } from "uuid";
+import RecommendationPanelPage from "./components/RecommendationPanelPage";
 import ScrollToTop from "./components/ScrollToTop";
 import GPTResponder from "./components/GPTResponder";
 import VoiceAgentConnector from "./components/AudioAgent";
+import { v4 as uuidv4 } from "uuid";
 
-import RecommendationPanelPage from "./components/RecommendationPanelPage";
 interface AppProps {
   userId: string;
 }
 
 function App({ userId }: AppProps) {
-  const [isAvatarSessionActive, setIsAvatarSessionActive] = useState(false);
   const [selectedInterface, setSelectedInterface] = useState<'heygen' | 'text' | 'audio'>('heygen');
-  const [showSelectionDialog, setShowSelectionDialog] = useState(true);
+  const [isAvatarSessionActive, setIsAvatarSessionActive] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const handleInterfaceSelect = (interfaceType: 'heygen' | 'text' | 'audio') => {
-    setSelectedInterface(interfaceType);
-    setShowSelectionDialog(false);
+  useEffect(() => {
+    const checkMobile = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
+    setIsMobile(checkMobile());
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const handleStartAvatar = () => {
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.style.display = "none";
+    }
+    setIsAvatarSessionActive(true);
+  };
+
+  const handleCloseAvatar = () => {
+    setIsAvatarSessionActive(false);
+    if (videoRef.current) {
+      videoRef.current.style.display = "block";
+      videoRef.current.play().catch((err) => console.error("Error playing video:", err));
+    }
+  };
+
+  const handleSwitchToText = () => {
+    setSelectedInterface('text');
+    setIsAvatarSessionActive(false);
+    if (videoRef.current) {
+      videoRef.current.style.display = "block";
+      videoRef.current.play().catch((err) => console.error("Error playing video:", err));
+    }
   };
 
   return (
@@ -54,51 +82,76 @@ function App({ userId }: AppProps) {
               <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
               <Route path="/compare/:type" element={<ProductComparisonPage />} />
               <Route path="/recommendations" element={<RecommendationPanelPage />} />
-
             </Routes>
           </main>
         </div>
 
-        {showSelectionDialog && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-8 rounded-[32px] shadow-xl max-w-md w-full mx-4">
-              <h2 className="text-2xl font-bold mb-2 text-center">
-                This is a conversational shopping experience
-              </h2>
-              <p className="text-gray-500 text-center mb-8">
-                Choose your preferred way to interact
-              </p>
-              <div className="flex flex-col gap-4">
-                <button
-                  onClick={() => handleInterfaceSelect('audio')}
-                  className="w-full py-3 px-6 bg-gradient-to-r from-yellow-200 to-green-200 text-black font-medium rounded-full hover:opacity-90 transition-opacity"
-                >
-                  Voice
-                </button>
-                <button
-                  onClick={() => handleInterfaceSelect('text')}
-                  className="w-full py-3 px-6 bg-gray-100 text-black font-medium rounded-full hover:bg-gray-200 transition-colors"
-                >
-                  Text
-                </button>
-                <button
-                  onClick={() => handleInterfaceSelect('heygen')}
-                  className="w-full py-3 px-6 bg-gradient-to-r from-blue-200 to-purple-200 text-black font-medium rounded-full hover:opacity-90 transition-opacity"
-                >
-                  Video
-                </button>
-              </div>
+        {selectedInterface !== 'text' && (
+  <div className="fixed bottom-4 right-4 flex flex-col items-center z-50 gap-2">
+    {/* Desktop: HeyGen Draggable */}
+    {!isMobile && (
+      <>
+      <Draggable>
+        <div className="w-28 h-44 bg-white rounded-md shadow-lg flex flex-col items-center overflow-hidden">
+          {!isAvatarSessionActive ? (
+            <div className="relative w-full h-full">
+              <video
+                ref={videoRef}
+                src="/june.mp4"
+                className="w-full h-full object-cover"
+                autoPlay
+                loop
+                muted
+                playsInline
+                aria-label="Static Assistant Video"
+              />
+              <button
+                className="absolute bottom-1.5 right-1.5 bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-md hover:bg-orange-700 transition"
+                onClick={handleStartAvatar}
+              >
+                ▶
+              </button>
             </div>
-          </div>
+          ) : (
+            <div className="w-full h-full bg-white rounded-md overflow-hidden">
+              <HeyGenInterface userId={userId} onClose={handleCloseAvatar} />
+            </div>
+          )}
+        </div>
+      </Draggable>
+        <button
+      onClick={handleSwitchToText}
+      className="w-full max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:opacity-90 transition"
+    >
+      Switch to Text
+    </button>
+    </>
         )}
 
-        {!showSelectionDialog && (
-          <>
-            {selectedInterface === 'heygen' && <HeyGenInterface userId="test" onClose={() => setShowSelectionDialog(true)} />}
-            {selectedInterface === 'text' && <GPTResponder />}
-            {selectedInterface === 'audio' && <VoiceAgentConnector />}
-          </>
-        )}
+    {/* Mobile: VoiceAgent */}
+    {isMobile && (
+  <>
+    <div className="w-full max-w-xs">
+      <VoiceAgentConnector />
+    </div>
+    <button
+      onClick={handleSwitchToText}
+      className="fixed top-14 right-1 w-auto max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:opacity-90 transition z-50"
+    >
+      Switch to Text
+    </button>
+  </>
+)}
+
+
+    {/* Always: Switch to Text button */}
+    
+  </div>
+)}
+
+
+        {/* When Text Mode is Selected */}
+        {selectedInterface === 'text' && <GPTResponder />}
       </div>
     </div>
   );

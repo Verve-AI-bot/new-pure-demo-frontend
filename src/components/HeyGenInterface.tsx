@@ -420,7 +420,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
         return () => clearInterval(intervalId);
     }, [isLoading]);
     return (
-        <div className="fixed top-3 bottom-2 right-3 w-28 h-44 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
+        <div className="flex-1 w-full flex justify-center items-center relative mt-1">
             {isLoading && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white bg-opacity-80 rounded-md">
                     <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-orange-500"></div>

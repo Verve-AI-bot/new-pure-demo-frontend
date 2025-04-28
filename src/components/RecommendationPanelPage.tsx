@@ -1,4 +1,3 @@
-// RecommendationPanelPage.tsx
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -33,48 +32,51 @@ const RecommendationPanelPage = () => {
   }
 
   function handleOnClick(productId: number) {
-    const route = `/product/${productId}`;
-    navigate(route);
+    navigate(`/product/${productId}`);
   }
 
   return (
-<div className="min-h-screen bg-white px-4 pt-24 pb-6 max-w-md mx-auto">
-<div className="flex justify-between items-center mb-4">
+    <div className="min-h-screen bg-white px-6 sm:px-12 pt-24 pb-10">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-8">
         <button
           onClick={() => navigate(-1)}
-          className="text-sm text-gray-500 hover:text-black"
+          className="text-sm sm:text-base text-gray-500 hover:text-black transition"
         >
           ← Back
         </button>
-        <h2 className="text-sm font-semibold text-gray-800">Recommendations</h2>
+        <h2 className="text-lg sm:text-2xl font-bold text-gray-800">
+          Recommendations
+        </h2>
         <span className="w-10" />
       </div>
 
+      {/* Loading State */}
       {loading ? (
         <div className="flex flex-col items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-gray-800 mb-3"></div>
-          <p className="text-sm text-gray-600">Reorganizing your shelf...</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-gray-800 mb-4"></div>
+          <p className="text-sm sm:text-base text-gray-600">Reorganizing your shelf...</p>
         </div>
       ) : (
         <>
-
-          <div className="grid grid-cols-2 gap-4">
+          {/* Product Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {currentRecommendations.map((product: Product) => (
               <div
                 key={product.id}
-                className="border border-gray-200 rounded-xl p-3 bg-white shadow-sm hover:shadow-md transition-all"
                 onClick={() => handleOnClick(product.id)}
+                className="border border-gray-200 rounded-xl p-4 bg-white shadow-sm hover:shadow-lg transition-transform transform hover:-translate-y-1 cursor-pointer"
               >
                 <img
                   src={product.image}
                   alt={product.name}
-                  className="w-full h-24 object-cover rounded-md mb-3"
+                  className="w-full h-36 sm:h-40 object-cover rounded-md mb-3"
                 />
-                <div className="text-sm font-medium text-gray-900 truncate">
+                <div className="text-sm sm:text-base font-medium text-gray-900 truncate">
                   {product.name}
                 </div>
-                <div className="text-sm text-gray-700 font-semibold mt-1">
-                  {product.price}
+                <div className="text-xs sm:text-sm text-gray-700 font-semibold mt-1">
+                  ${product.price}
                 </div>
               </div>
             ))}
