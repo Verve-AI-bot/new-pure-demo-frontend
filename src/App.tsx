@@ -122,7 +122,7 @@ function App({ userId }: AppProps) {
                       </div>
                     ) : (
                       <div className="w-full h-full bg-white rounded-md overflow-hidden">
-                        <HeyGenInterface userId={userId} onClose={handleCloseAvatar} />
+                        <VideoAgent/>
                       </div>
                     )}
                   </div>

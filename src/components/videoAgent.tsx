@@ -1,16 +1,36 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Daily from '@daily-co/daily-js';
 import { Room } from 'livekit-client';
+import { useNavigate } from 'react-router-dom'; // Make sure you import navigate
+import productData from '../components/products.json';
+const funMessages = [
+  'Summoning your virtual assistant...',
+  'Loading some cool AI magic...',
+  'Warming up the circuits...',
+  'Almost there, hang tight...',
+  'Assembling the digital charisma...',
+];
 
 export default function VideoAgent() {
+  
   const [avatarID, setAvatarID] = useState('June_HR_public');
   const [voiceID, setVoiceID] = useState('');
   const [status, setStatus] = useState('');
   const [transcript, setTranscript] = useState('');
+  const [productRecommendations, setProductRecommendations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
+  const [isMicOn, setIsMicOn] = useState(true);
+
+  const initialized = useRef(false);
+
+  const [productNotClicked, setProductNotClicked] = useState(true); // Track if user clicked on a product
+
   const videoRef = useRef(null);
+  const navigate = useNavigate(); // Hook for navigation
 
   const API_CONFIG = {
-    apiKey: "NWRjODM5OTk4YWNhNGY5OGE2NTAxMDY0YmM2OTNhMjMtMTc0Njk0MTE1NA==",
+    apiKey: "ZTc4NTM0Y2UxNWY3NDA0MWFjNTYxMjk5YWNiODE3YjAtMTc0Njk1MTY0MQ==",
     serverUrl: "https://api.heygen.com",
   };
 
@@ -38,6 +58,12 @@ export default function VideoAgent() {
     updateStatus('Session token obtained');
   };
 
+  const getProductDetails = (keyword: string) => {
+    const normalizedKeyword = keyword.toLowerCase().trim();
+    const product = productData.find((p) => p.name.toLowerCase() === normalizedKeyword);
+    return product || null;
+  };
+
   const connectWebSocket = async (sessionId: string) => {
     const params = new URLSearchParams({
       session_id: sessionId,
@@ -55,12 +81,10 @@ export default function VideoAgent() {
       try {
         const data = JSON.parse(event.data);
 
-        // Check for LLM response
         if (data.type === 'llm_response' && data.text) {
           console.log('[LLM Response Detected]', data.text);
           setTranscript((prev) => `${prev}\nLLM: ${data.text}`);
         }
-        // DEBUG: Display any transcript-like message
         if (data.text) {
           console.log('[Transcript Detected]', data.text, 'Final:', data.is_final);
           setTranscript((prev) =>
@@ -134,138 +158,193 @@ export default function VideoAgent() {
     updateStatus('Streaming started');
   };
 
+    useEffect(() => {
+        if (productRecommendations.length > 0 ) {
+            navigate("/recommendations", {
+                state: { message: "Here are some recommendations for you!", recommendations: productRecommendations },
+            });
+        }
+    }, [productRecommendations, navigate]);
+
   const startAudioStream = () => {
-  if (!session.current.info) return updateStatus('Cannot start audio: No session info');
+    if (!session.current.info) return updateStatus('Cannot start audio: No session info');
 
-  dailyCall.current = Daily.createCallObject();
-  dailyCall.current.join({ url: 'https://pivots.daily.co/room-shreyas' });
+    dailyCall.current = Daily.createCallObject();
+    dailyCall.current.join({ url: 'https://pivots.daily.co/room-shreyas' });
 
-  const pipecatParams = new URLSearchParams({
-    session_id: session.current.info.session_id,
-    session_token: session.current.info.access_token,
-    realtime_endpoint: session.current.info.realtime_endpoint,
-  });
+    const pipecatParams = new URLSearchParams({
+      session_id: session.current.info.session_id,
+      session_token: session.current.info.access_token,
+      realtime_endpoint: session.current.info.realtime_endpoint,
+    });
 
-  const socket = new WebSocket(`ws://localhost:8000/user-audio-input?${pipecatParams}`);
+    const socket = new WebSocket(`wss://videoagentbaseline-t3jk.onrender.com/user-audio-input?${pipecatParams}`);
 
-  socket.addEventListener('open', () => {
-    console.log('Audio WebSocket connection established');
-    updateStatus('Audio stream started');
-  });
+    socket.addEventListener('open', () => {
+      console.log('Audio WebSocket connection established');
+      updateStatus('Audio stream started');
+    });
 
-  const productList = [
-    "Hydration Serum",
-    "Glow Boost",
-    "Rejuvenating Eye Cream",
-    "Daily Moisturizer",
-    "Exfoliating Scrub",
-    "Refreshing Facial Toner",
-    "Nourishing Shampoo",
-    "Jade Roller",
-    "Clarifying Shampoo",
-    "Brightening Toner",
-    "Herbal Shampoo",
-    "Gentle Hair Mask",
-    "Herbal Body Wash",
-    "Repairing Night Cream",
-    "Vitamin C Serum"
-  ];
+    const productList = [
+      "Hydration Serum",
+      "Glow Boost",
+      "Rejuvenating Eye Cream",
+      "Daily Moisturizer",
+      "Exfoliating Scrub",
+      "Refreshing Facial Toner",
+      "Nourishing Shampoo",
+      "Jade Roller",
+      "Clarifying Shampoo",
+      "Brightening Toner",
+      "Herbal Shampoo",
+      "Gentle Hair Mask",
+      "Herbal Body Wash",
+      "Repairing Night Cream",
+      "Vitamin C Serum"
+    ];
 
-  socket.addEventListener('message', (event) => {
-    console.log('[Audio WS Message]', event.data);
+    socket.addEventListener('message', (event) => {
+      console.log('[Audio WS Message]', event.data);
 
-    try {
-      const data = JSON.parse(event.data);
+      try {
+        const data = JSON.parse(event.data);
 
-      if (data.content) {
-        console.log('[Transcript]', data.content);
+        if (data.content) {
+          console.log('[Transcript]', data.content);
 
-        // Clean up text (remove extra spaces, newlines, and punctuation)
-        let cleanedText = data.content.trim().replace(/\s+/g, ' ').replace(/[^\w\s]/g, '');
+          let cleanedText = data.content.trim().replace(/\s+/g, ' ').replace(/[^\w\s]/g, '');
 
-        console.log('[Cleaned Transcript]', cleanedText);
+          console.log('[Cleaned Transcript]', cleanedText);
 
-        // Update transcript with the cleaned text
-        setTranscript((prev) =>
-          data.is_final ? `${cleanedText}\n` : `${cleanedText}...`
-        );
+          setTranscript((prev) =>
+            data.is_final ? `${cleanedText}\n` : `${cleanedText}...`
+          );
 
-        // Check if the transcript contains any product name
-        productList.forEach(product => {
-          // Create a case-insensitive regular expression for each product
-          const productRegex = new RegExp(`\\b${product}\\b`, 'i');
+          productList.forEach(product => {
+            const productRegex = new RegExp(`\\b${product}\\b`, 'i');
 
-          // Log the result for each product
-          if (productRegex.test(cleanedText)) {
-            console.log(`[Product Detected]`, product);
-          } else {
-            console.log(`[Product Not Detected]`, product);
-          }
-        });
+            if (productRegex.test(cleanedText)) {
+              console.log(`[Product Detected]`, product);
+              const productDetails = getProductDetails(product);
+              setProductRecommendations((prev) => [...prev, productDetails]);
+              setProductNotClicked(true); // Reset the flag for unclicked product
+            }
+          });
+        }
+      } catch (err) {
+        console.error('Error parsing audio WebSocket message:', err);
       }
-    } catch (err) {
-      console.error('Error parsing audio WebSocket message:', err);
-    }
-  });
+    });
 
-  // Ensure WebSocket connection is closed when the session ends
-  return socket;
-};
-
-
+    return socket;
+  };
 
   const closeSession = async () => {
     if (!session.current.info) return updateStatus('No active session');
 
-    await fetch(`${API_CONFIG.serverUrl}/v1/streaming.stop`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.current.token}`,
-      },
-      body: JSON.stringify({ session_id: session.current.info.session_id }),
-    });
-
+    try {
+      await fetch(`${API_CONFIG.serverUrl}/v1/streaming.stop`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.current.token}`,
+        },
+        body: JSON.stringify({ session_id: session.current.info.session_id }),
+      });
+  
+      updateStatus('Streaming stopped');
+    } catch (err) {
+      console.error('Failed to stop streaming:', err);
+    }
+  
+    // Clean up Daily (audio)
+    try {
+      if (dailyCall.current) {
+        await dailyCall.current.leave();
+        await dailyCall.current.destroy();
+        dailyCall.current = null;
+        updateStatus('Daily audio session ended');
+      }
+    } catch (err) {
+      console.error('Error cleaning up Daily call:', err);
+    }
+  
+    // Clean up LiveKit
     webSocket.current?.close();
     room.current?.disconnect();
+  
+    // Clean up video
     if (videoRef.current) videoRef.current.srcObject = null;
+    mediaStream.current = new MediaStream();
+  
+    // Reset session
     session.current = {};
-    updateStatus('Session closed');
+    setLoading(true);
+    updateStatus('Session fully closed');
   };
-
-  const initialized = useRef(false);
+  
+  const toggleMic = async () => {
+    try {
+      if (isMicOn) {
+        await dailyCall.current?.setLocalAudio(false);
+        updateStatus('Mic turned off');
+      } else {
+        await dailyCall.current?.setLocalAudio(true);
+        updateStatus('Mic turned on');
+      }
+      setIsMicOn((prev) => !prev);
+    } catch (error) {
+      console.error("Mic toggle error:", error);
+    }
+  };
 
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
+
+    const interval = setInterval(() => {
+      setLoadingMsgIndex((prev) => (prev + 1) % funMessages.length);
+    }, 2500);
 
     const initialize = async () => {
       await createNewSession();
       await startStreaming();
       startAudioStream();
     };
+
     initialize();
 
-    // Cleanup function for WebSocket and media stream
-    return () => {
-      webSocket.current?.close();
-      dailyCall.current?.leave();
-    };
+    return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="max-w-3xl mx-auto bg-white p-5 rounded-lg shadow-md">
-      <video ref={videoRef} className="w-full max-h-[400px] border rounded-lg my-5" autoPlay></video>
-
-      <div className="mt-4 p-4 border border-blue-400 rounded bg-gray-50 text-sm text-gray-800">
-        <strong>Live Transcript:</strong>
-        <div className="whitespace-pre-wrap mt-2">{transcript || 'Waiting for transcript...'}</div>
-      </div>
-
-      <div className="mt-4 p-2 text-xs text-gray-500 whitespace-pre-wrap bg-gray-100 rounded border">
-        <strong>Status Log:</strong>
-        <pre>{status}</pre>
-      </div>
+    <div className="fixed top-4 bottom-2 right-4 w-32 h-52 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
+  
+      <video
+        ref={videoRef}
+        className="w-32 h-52 rounded-md shadow-lg object-cover"
+        autoPlay
+        playsInline
+        aria-label="Video feed"
+      />
+  
+      <button
+        onClick={async () => {
+          await closeSession();
+          if (onClose) onClose();
+        }}
+        className="absolute top-2 right-2 bg-gray-100 text-gray-800 px-1.5 py-0.5 text-xs rounded-full shadow-md hover:bg-gray-200 transition z-20"
+      >
+        ✕
+      </button>
+  
+      <button
+        onClick={toggleMic}
+        className="absolute bottom-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
+      >
+        {isMicOn ? "⏸" : "▶"}
+      </button>
     </div>
   );
+  
 }
