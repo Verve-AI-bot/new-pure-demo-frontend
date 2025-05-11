@@ -5,6 +5,7 @@ import productData from '../components/products.json';
 import Modal from 'react-modal';
 import { doc, setDoc, arrayUnion } from "firebase/firestore";
 import { db } from '@/api/firebaseConfig';
+import { useProductClick } from './productClickedContext';
 Modal.setAppElement('#root'); // Set the root app element for accessibility
 
 
@@ -23,6 +24,8 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [startTime, setStartTime] = useState<Date | null>(null);
     const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
+    const { productNotClicked, setProductNotClicked } = useProductClick();
+
     const [productRecommendations, setProductRecommendations] = useState<{ id: number; name: string; description: string; image: string }[]>([]);
 
     const navigate = useNavigate();
@@ -127,6 +130,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
                 ...prevRecommendations,
                 ...matchedProducts.filter((newProduct) => !prevRecommendations.some((p) => p.id === newProduct.id)),
             ]);
+            setProductNotClicked(true)
             setDialogOpen(true);
             setAvatarStopped(true);
         }
@@ -388,8 +392,9 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             console.error("Error pausing/resuming:", error); // More specific error logging
         }
     };
+    
     useEffect(() => {
-        if (productRecommendations.length > 0) {
+        if (productRecommendations.length > 0 && productNotClicked) {
             navigate("/recommendations", {
                 state: { message: "Here are some recommendations for you!", recommendations: productRecommendations },
             });

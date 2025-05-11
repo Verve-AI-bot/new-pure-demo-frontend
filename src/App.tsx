@@ -15,9 +15,11 @@ import { CartOverlay } from "./components/cart/CartOverlay";
 import ProductComparisonPage from "./components/home/ProductComparison";
 import RecommendationPanelPage from "./components/RecommendationPanelPage";
 import ScrollToTop from "./components/ScrollToTop";
-import GPTResponder from "./components/GPTResponder";
+import GPTResponder from "./components/GPTResponder"; // Ensure this import is correct
 import VoiceAgentConnector from "./components/AudioAgent";
 import { v4 as uuidv4 } from "uuid";
+import VideoAgent from "./components/videoAgent";
+import { ProductClickProvider } from "./components/productClickedContext";
 
 interface AppProps {
   userId: string;
@@ -66,8 +68,12 @@ function App({ userId }: AppProps) {
     <div>
       <CartOverlay />
 
-      <div className="min-h-screen bg-neutral-50 text-black flex relative">
-        <div className="w-full p-5">
+      {/* Main layout container - Removed flex relative here if it was causing issues */}
+      <div className="min-h-screen bg-neutral-50 text-black flex flex-col"> {/* Added flex-col here */}
+
+        {/* Container for Header and Main Content (Routes) */}
+        {/* MODIFIED: Removed the large pt- value. Added pb-24 to make space at the bottom. */}
+        <div className="w-full px-5 pt-5 flex-grow pb-24"> {/* Added flex-grow, changed pt, added pb */}
           <Header />
 
           <main>
@@ -77,7 +83,7 @@ function App({ userId }: AppProps) {
               <Route path="/collections" element={<FeaturedCollections />} />
               <Route path="/about" element={<BrandStory />} />
               <Route path="/shop" element={<ProductPage />} />
-              <Route path="/contactus" element={<ContactUs />} />
+              <Route path="/contactus" element={<VideoAgent/>} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
               <Route path="/compare/:type" element={<ProductComparisonPage />} />
@@ -86,72 +92,69 @@ function App({ userId }: AppProps) {
           </main>
         </div>
 
+        {/* HeyGen/Voice Agent Container (Fixed at top right) */}
+        {/* This container is outside the main flex-grow content area */}
         {selectedInterface !== 'text' && (
-  <div className="fixed bottom-4 right-4 flex flex-col items-center z-50 gap-2">
-    {/* Desktop: HeyGen Draggable */}
-    {!isMobile && (
-      <>
-      <Draggable>
-        <div className="w-28 h-44 bg-white rounded-md shadow-lg flex flex-col items-center overflow-hidden">
-          {!isAvatarSessionActive ? (
-            <div className="relative w-full h-full">
-              <video
-                ref={videoRef}
-                src="/june.mp4"
-                className="w-full h-full object-cover"
-                autoPlay
-                loop
-                muted
-                playsInline
-                aria-label="Static Assistant Video"
-              />
-              <button
-                className="absolute bottom-1.5 right-1.5 bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-md hover:bg-orange-700 transition"
-                onClick={handleStartAvatar}
-              >
-                ▶
-              </button>
-            </div>
-          ) : (
-            <div className="w-full h-full bg-white rounded-md overflow-hidden">
-              <HeyGenInterface userId={userId} onClose={handleCloseAvatar} />
-            </div>
-          )}
-        </div>
-      </Draggable>
-        <button
-      onClick={handleSwitchToText}
-      className="w-full max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:opacity-90 transition"
-    >
-      Switch to Text
-    </button>
-    </>
+          <div className="fixed top-4 right-4 flex flex-col items-center z-50 gap-2">
+            {/* Desktop: HeyGen Draggable */}
+            {!isMobile && (
+              <>
+                <Draggable>
+                  <div className="w-28 h-44 bg-white rounded-md shadow-lg flex flex-col items-center overflow-hidden">
+                    {!isAvatarSessionActive ? (
+                      <div className="relative w-full h-full">
+                        <video
+                          ref={videoRef}
+                          src="/june.mp4"
+                          className="w-full h-full object-cover"
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          aria-label="Static Assistant Video"
+                        />
+                        <button
+                          className="absolute bottom-1.5 right-1.5 bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-md hover:bg-orange-700 transition"
+                          onClick={handleStartAvatar}
+                        >
+                          ▶
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="w-full h-full bg-white rounded-md overflow-hidden">
+                        <HeyGenInterface userId={userId} onClose={handleCloseAvatar} />
+                      </div>
+                    )}
+                  </div>
+                </Draggable>
+                <button
+                  onClick={handleSwitchToText}
+                  className="w-full max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:opacity-90 transition"
+                >
+                  Switch to Text
+                </button>
+              </>
+            )}
+
+            {/* Mobile: VoiceAgent and Switch button */}
+            {isMobile && (
+              <>
+                 <VoiceAgentConnector />
+                 <button
+                   onClick={handleSwitchToText}
+                   className="fixed top-14 right-1 w-auto max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:opacity-90 transition z-50"
+                 >
+                   Switch to Text
+                 </button>
+              </>
+            )}
+          </div>
         )}
 
-    {/* Mobile: VoiceAgent */}
-    {isMobile && (
-  <>
-    <div className="w-full max-w-xs">
-      <VoiceAgentConnector />
-    </div>
-    <button
-      onClick={handleSwitchToText}
-      className="fixed top-14 right-1 w-auto max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:opacity-90 transition z-50"
-    >
-      Switch to Text
-    </button>
-  </>
-)}
-
-
-    {/* Always: Switch to Text button */}
-    
-  </div>
-)}
-
-
         {/* When Text Mode is Selected */}
+        {/* MODIFIED: Removed the redundant wrapper div. GPTResponder is now a direct child. */}
         {selectedInterface === 'text' && <GPTResponder />}
+
       </div>
     </div>
   );
@@ -163,10 +166,12 @@ function AppWrapper() {
 
   return (
     <CartProvider>
+      <ProductClickProvider>
       <BrowserRouter>
         <ScrollToTop />
         <App userId={userId} />
       </BrowserRouter>
+      </ProductClickProvider>
     </CartProvider>
   );
 }

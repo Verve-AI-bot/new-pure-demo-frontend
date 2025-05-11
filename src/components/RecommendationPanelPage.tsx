@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useProductClick } from "./productClickedContext";
 
 interface Product {
   id: number;
@@ -13,26 +14,57 @@ const RecommendationPanelPage = () => {
   const navigate = useNavigate();
   const { message, recommendations } = location.state || {};
   const [loading, setLoading] = useState(true);
-  const [currentMessage, setCurrentMessage] = useState(message);
-  const [currentRecommendations, setCurrentRecommendations] = useState(recommendations);
+  const [currentMessage, setCurrentMessage] = useState(message || "");
+  const [currentRecommendations, setCurrentRecommendations] = useState<Product[]>(recommendations || []);
+  const { setProductNotClicked } = useProductClick();
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
+  // Fetch session ID from localStorage on mount
+  useEffect(() => {
+    const storedSessionId = localStorage.getItem("chatSessionId");
+    if (storedSessionId) {
+      setSessionId(storedSessionId);
+    }
+  }, []);
+
+  // Fetch recommendation message from API based on sessionId
+  useEffect(() => {
+    if (!sessionId) return;
+
+    const fetchRecommendationMessage = async () => {
+      try {
+        const response = await fetch(`https://textagentbaseline-kekj.onrender.com/recommendation/${sessionId}`);
+        const data = await response.json();
+        if (data.one_liner) {
+          setCurrentMessage(data.one_liner);
+        }
+      } catch (error) {
+        console.error("Error fetching recommendation:", error);
+      }
+    };
+
+    fetchRecommendationMessage();
+  }, [sessionId]);
+
+  // Simulate loading effect with timeout
   useEffect(() => {
     setLoading(true);
     const timeout = setTimeout(() => {
-      setCurrentMessage(message);
-      setCurrentRecommendations(recommendations);
       setLoading(false);
     }, 2000);
-    return () => clearTimeout(timeout);
-  }, [message, recommendations]);
 
-  if (!message || !recommendations) {
-    navigate("/");
-    return null;
-  }
+    return () => clearTimeout(timeout); // Cleanup on component unmount
+  }, []);
 
-  function handleOnClick(productId: number) {
+  // Handle product click and prevent redirect if not clicked
+  const handleOnClick = (productId: number) => {
+    setProductNotClicked(false); // prevent redirect
     navigate(`/product/${productId}`);
+  };
+
+  // If redirected to this page without proper state, show fallback UI
+  if (!message || !recommendations) {
+    return <div>No recommendations available</div>;
   }
 
   return (
@@ -51,17 +83,25 @@ const RecommendationPanelPage = () => {
         <span className="w-10" />
       </div>
 
-      {/* Loading State */}
+      {/* Loading Spinner */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-gray-800 mb-4"></div>
-          <p className="text-sm sm:text-base text-gray-600">Reorganizing your shelf...</p>
+        <div className="flex flex-col items-center justify-center h-96">
+          <div className="w-20 h-20 rounded-full border border-gray-300" />
+          <p className="mt-6 italic text-gray-600 text-base sm:text-lg">
+            Letting it all soak in...
+          </p>
         </div>
       ) : (
         <>
+          <div className="text-center mb-8 px-4">
+            <p className="text-xl md:text-2xl italic text-gray-800 font-serif max-w-2xl mx-auto">
+              {currentMessage}
+            </p>
+          </div>
+
           {/* Product Grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {currentRecommendations.map((product: Product) => (
+            {currentRecommendations.map((product) => (
               <div
                 key={product.id}
                 onClick={() => handleOnClick(product.id)}
@@ -76,7 +116,7 @@ const RecommendationPanelPage = () => {
                   {product.name}
                 </div>
                 <div className="text-xs sm:text-sm text-gray-700 font-semibold mt-1">
-                  ${product.price}
+                  {product.price}
                 </div>
               </div>
             ))}
