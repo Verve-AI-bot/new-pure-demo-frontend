@@ -112,36 +112,7 @@ const GPTResponder = () => {
   };
 
   return (
-    // MODIFIED:
-    // - Changed bottom-0 to top-4 (moves the entire fixed container down 4 units from the top).
-    // - Changed max-w-md to max-w-full (makes it take full width within its padding).
-    // - Added bg-neutral-50 to give it a background.
-<div className="fixed top-40 left-0 right-0 px-4 pt-4 pb-2 z-50 w-full max-w-full mx-auto flex flex-col max-h-screen bg-neutral-50">
-      {/* Message Display Area (Flex-grow and scrollable) */}
-      {/* This section will appear ABOVE the input bar now */}
-      {(isTyping || isTypingDone) && (
-        <div className="flex-grow overflow-y-auto mb-2"> {/* mb-2 adds space between messages and input */}
-          {/* Individual Message Bubble Container */}
-          <div className="flex justify-start"> {/* Use justify-end for user messages if you add them */}
-            <div className="w-full rounded-full bg-gradient-to-r from-indigo-300 via-blue-300 to-green-300 p-[2px]">
-              <div className="bg-white rounded-full px-4 py-2">
-                <div className="text-sm text-gray-800 font-medium leading-relaxed break-words">
-                  {isTyping ? (
-                    <TypingEffect text={gptOutput} onDone={handleTypingDone} />
-                  ) : (
-                    <span dangerouslySetInnerHTML={{ __html: gptOutput }} />
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-           {/* Add a ref for scrolling to the latest message */}
-           <div ref={messagesEndRef} />
-        </div>
-      )}
-
-      {/* Input Bar Area (Flex-shrink-0) */}
-      {/* This section is now at the bottom of the flex column */}
+<div className="sticky top-[140px] left-0 right-0 px-4 pt-4 pb-2 z-50 w-full max-w-full mx-auto flex flex-col bg-neutral-50">
       <div className="relative bg-white border border-gray-300 rounded-full px-4 py-2 flex items-center flex-shrink-0">
         <textarea
           ref={textareaRef}
@@ -173,6 +144,26 @@ const GPTResponder = () => {
           <Send className="w-5 h-5 text-black" />
         </button>
       </div>
+            {(isTyping || isTypingDone) && (
+        <div className="flex-grow overflow-y-auto mb-2"> {/* mb-2 adds space between messages and input */}
+          {/* Individual Message Bubble Container */}
+          <div className="flex justify-start"> {/* Use justify-end for user messages if you add them */}
+            <div className="w-full rounded-full bg-gradient-to-r from-indigo-300 via-blue-300 to-green-300 p-[2px]">
+              <div className="bg-white rounded-full px-4 py-2">
+                <div className="text-sm text-gray-800 font-medium leading-relaxed break-words">
+                  {isTyping ? (
+                    <TypingEffect text={gptOutput} onDone={handleTypingDone} />
+                  ) : (
+                    <span dangerouslySetInnerHTML={{ __html: gptOutput }} />
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+           {/* Add a ref for scrolling to the latest message */}
+           <div ref={messagesEndRef} />
+        </div>
+      )}
     </div>
   );
 };

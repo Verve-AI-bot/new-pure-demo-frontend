@@ -153,7 +153,11 @@ function App({ userId }: AppProps) {
 
         {/* When Text Mode is Selected */}
         {/* MODIFIED: Removed the redundant wrapper div. GPTResponder is now a direct child. */}
-        {selectedInterface === 'text' && <GPTResponder />}
+{selectedInterface === 'text' && (
+  <div className="sticky-header">
+    <GPTResponder />
+  </div>
+)}
 
       </div>
     </div>

@@ -30,7 +30,7 @@ export default function VideoAgent() {
   const navigate = useNavigate(); // Hook for navigation
 
   const API_CONFIG = {
-    apiKey: "ZTc4NTM0Y2UxNWY3NDA0MWFjNTYxMjk5YWNiODE3YjAtMTc0Njk1MTY0MQ==",
+    apiKey: "NGZiNTliNTEwODRkNGM0Zjg1ODUyMDkyYTgyZGFhOTItMTczMzAxODI1Nw==",
     serverUrl: "https://api.heygen.com",
   };
 
@@ -318,7 +318,7 @@ export default function VideoAgent() {
   }, []);
 
   return (
-    <div className="fixed top-4 bottom-2 right-4 w-32 h-52 bg-white rounded-md shadow-lg flex flex-col items-center z-50">
+    <div className="w-full h-full bg-white rounded-md overflow-hidden">
   
       <video
         ref={videoRef}
