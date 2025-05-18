@@ -30,7 +30,7 @@ export default function VideoAgent() {
   const navigate = useNavigate(); // Hook for navigation
 
   const API_CONFIG = {
-    apiKey: "ZTc4NTM0Y2UxNWY3NDA0MWFjNTYxMjk5YWNiODE3YjAtMTc0Njk1MTY0MQ==",
+    apiKey: "NGZiNTliNTEwODRkNGM0Zjg1ODUyMDkyYTgyZGFhOTItMTczMzAxODI1Nw==",
     serverUrl: "https://api.heygen.com",
   };
 
