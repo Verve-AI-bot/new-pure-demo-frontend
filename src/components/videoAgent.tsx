@@ -158,13 +158,17 @@ export default function VideoAgent() {
     updateStatus('Streaming started');
   };
 
-    useEffect(() => {
-        if (productRecommendations.length > 0 ) {
-            navigate("/recommendations", {
-                state: { message: "Here are some recommendations for you!", recommendations: productRecommendations },
-            });
-        }
-    }, [productRecommendations, navigate]);
+useEffect(() => {
+    if (productRecommendations.length > 0) {
+        navigate("/recommendations", {
+            state: {
+                message: "Here are some recommendations for you!",
+                recommendations: productRecommendations,
+                key: Date.now(), // 👈 Unique key to force route re-evaluation
+            },
+        });
+    }
+}, [productRecommendations]);
 
   const startAudioStream = () => {
     if (!session.current.info) return updateStatus('Cannot start audio: No session info');
@@ -223,15 +227,22 @@ export default function VideoAgent() {
           productList.forEach(product => {
             const productRegex = new RegExp(`\\b${product}\\b`, 'i');
 
-            if (productRegex.test(cleanedText)) {
-              console.log(`[Product Detected]`, product);
-              const productDetails = getProductDetails(product);
-              setProductRecommendations((prev) => [...prev, productDetails]);
-              setProductNotClicked(true); // Reset the flag for unclicked product
-            }
-          });
-        }
-      } catch (err) {
+      if (productRegex.test(cleanedText)) {
+        console.log('[Product Detected]', product);
+
+        const productDetails = getProductDetails(product);
+
+        setProductRecommendations(prev => {
+          const alreadyExists = prev.some(p => p.id === productDetails.id);
+          if (!alreadyExists) {
+            setProductNotClicked(true); // Reset the flag for unclicked product
+            return [...prev, productDetails];
+          }
+          return prev;
+        });
+      }
+    });}}
+   catch (err) {
         console.error('Error parsing audio WebSocket message:', err);
       }
     });

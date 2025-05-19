@@ -12,12 +12,21 @@ interface Product {
 const RecommendationPanelPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { message, recommendations } = location.state || {};
+  const { message, recommendations, key: routeKey } = location.state || {};
   const [loading, setLoading] = useState(true);
   const [currentMessage, setCurrentMessage] = useState(message || "");
   const [currentRecommendations, setCurrentRecommendations] = useState<Product[]>(recommendations || []);
   const { setProductNotClicked } = useProductClick();
   const [sessionId, setSessionId] = useState<string | null>(null);
+
+useEffect(() => {
+  if (message) setCurrentMessage(message);
+  if (recommendations) setCurrentRecommendations(recommendations);
+  setLoading(true);
+  const timeout = setTimeout(() => setLoading(false), 2000);
+  return () => clearTimeout(timeout);
+}, [routeKey]);
+
 
   // Fetch session ID from localStorage on mount
   useEffect(() => {

@@ -112,29 +112,48 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
 
 
 
-    const checkForKeywords = (text: string) => {
-        const cleanedText = cleanText(text, replacements);
-        const lowercasedText = cleanedText.toLowerCase();
-        const matchedProducts: any[] = [];
+const checkForKeywords = (text: string) => {
+  const cleanedText = cleanText(text, replacements);
+  const lowercasedText = cleanedText.toLowerCase();
+  const matchedProducts: any[] = [];
 
-        Object.keys(keywordActions).forEach((keyword) => {
+  Object.keys(keywordActions).forEach((keyword) => {
             const regex = new RegExp(`\\b${keyword}\\b`, 'i');
             if (regex.test(lowercasedText)) {
-                const productDetails = getProductDetails(keyword);
+      const productDetails = getProductDetails(keyword);
                 if (productDetails) matchedProducts.push(productDetails);
-            }
-        });
+    }
+  });
 
-        if (matchedProducts.length > 0) {
+  if (matchedProducts.length > 0) {
             setProductRecommendations((prevRecommendations) => [
                 ...prevRecommendations,
                 ...matchedProducts.filter((newProduct) => !prevRecommendations.some((p) => p.id === newProduct.id)),
             ]);
             setProductNotClicked(true)
-            setDialogOpen(true);
-            setAvatarStopped(true);
-        }
-    };
+    setDialogOpen(true);
+    setAvatarStopped(true);
+  }
+};
+
+useEffect(() => {
+  console.log("Updated recommendations:", productRecommendations);
+}, [productRecommendations]);
+
+useEffect(() => {
+    if (productRecommendations.length > 0) {
+        navigate("/recommendations", {
+            state: {
+                message: "Here are some recommendations for you!",
+                recommendations: productRecommendations,
+                key: Date.now(), // 👈 Unique key to force route re-evaluation
+            },
+        });
+    }
+}, [productRecommendations]);
+
+
+
 
     const updateStatus = (message: string) => {
         const timestamp = new Date().toLocaleTimeString();
@@ -392,14 +411,7 @@ export const HeyGenInterface: React.FC<{ userId: string; onClose: () => void }> 
             console.error("Error pausing/resuming:", error); // More specific error logging
         }
     };
-    
-    useEffect(() => {
-        if (productRecommendations.length > 0 && productNotClicked) {
-            navigate("/recommendations", {
-                state: { message: "Here are some recommendations for you!", recommendations: productRecommendations },
-            });
-        }
-    }, [productRecommendations, navigate]);
+
     
     const quirkyMessages = [
         "Loading... Don't worry, we're not applying a snail mask (yet). 🐌😜",
