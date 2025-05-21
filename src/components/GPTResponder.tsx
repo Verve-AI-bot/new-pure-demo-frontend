@@ -125,7 +125,7 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: SetRecommen
     <div className=" w-full max-w-full mx-auto flex flex-col">
       <div className="relative w-full border border-gray-400 rounded-full flex items-center px-2 py-1 bg-white">
         {/* Search Icon (fixed to left, aligned vertically) */}
-        <Search className="ml-2 mr-2 h-4 w-4 text-gray-600" />
+        <Search className="ml-2 mr-2 h-4 w-4 text-gray-400" />
 
         {/* Textarea input */}
         <textarea
@@ -134,7 +134,7 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: SetRecommen
           onChange={(e) => setUserInput(e.target.value)}
           rows={1}
           placeholder="Type your message..."
-          className="flex-1 resize-none text-sm bg-transparent focus:outline-none"
+          className="flex-1 resize-none text-sm bg-transparent focus:outline-none placeholder:italic placeholder:text-gray-400 placeholder:font-light placeholder:text-sm"
           disabled={isTyping}
           onInput={(e) => {
             e.currentTarget.style.height = "auto";
