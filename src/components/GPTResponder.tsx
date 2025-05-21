@@ -117,7 +117,6 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: React.Dispa
       );
 
       const data = await response.json();
-      console.log("Response from server:", data);
 
       setGptOutput(data.response);
       setIsTyping(true); // Start typing effect for the new response

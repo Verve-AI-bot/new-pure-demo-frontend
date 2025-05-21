@@ -54,7 +54,6 @@ export function ProductPage() {
     (total, item) => total + parseFloat(item.price.replace('$', '')) * item.quantity,
     0
   );
-  console.log('Total Price:', recommendations);
 
   return (
     <div className="h-screen flex flex-col">
