@@ -102,7 +102,7 @@ function App({ userId }: AppProps) {
               <>
                 <div className="fixed bottom-6 right-6 z-50">
                   <Draggable>
-                    <div className="w-28 h-fit gap-y-2  rounded-md shadow-lg flex flex-col items-center overflow-hidden relative">
+                    <div className="w-28 h-fit gap-y-2  rounded-md shadow-lg flex flex-col items-center overflow-hidden">
                       {!isAvatarSessionActive ? (
                         <div className="relative w-full h-full">
                           <video
@@ -130,7 +130,7 @@ function App({ userId }: AppProps) {
                         </div>
                       ) : (
                         <div className="w-full h-full rounded-md overflow-hidden">
-                          <VideoAgent />
+                          <VideoAgent onClose={handleCloseAvatar} />
                         </div>
                       )}
                       <button

@@ -11,8 +11,8 @@ const funMessages = [
   'Assembling the digital charisma...',
 ];
 
-export default function VideoAgent() {
-  
+export default function VideoAgent({ onClose }: { onClose?: () => void }) {
+
   const [avatarID, setAvatarID] = useState('June_HR_public');
   const [voiceID, setVoiceID] = useState('');
   const [status, setStatus] = useState('');
@@ -158,17 +158,17 @@ export default function VideoAgent() {
     updateStatus('Streaming started');
   };
 
-useEffect(() => {
+  useEffect(() => {
     if (productRecommendations.length > 0) {
-        navigate("/recommendations", {
-            state: {
-                message: "Here are some recommendations for you!",
-                recommendations: productRecommendations,
-                key: Date.now(), // 👈 Unique key to force route re-evaluation
-            },
-        });
+      navigate("/recommendations", {
+        state: {
+          message: "Here are some recommendations for you!",
+          recommendations: productRecommendations,
+          key: Date.now(), // 👈 Unique key to force route re-evaluation
+        },
+      });
     }
-}, [productRecommendations]);
+  }, [productRecommendations]);
 
   const startAudioStream = () => {
     if (!session.current.info) return updateStatus('Cannot start audio: No session info');
@@ -227,22 +227,24 @@ useEffect(() => {
           productList.forEach(product => {
             const productRegex = new RegExp(`\\b${product}\\b`, 'i');
 
-      if (productRegex.test(cleanedText)) {
-        console.log('[Product Detected]', product);
+            if (productRegex.test(cleanedText)) {
+              console.log('[Product Detected]', product);
 
-        const productDetails = getProductDetails(product);
+              const productDetails = getProductDetails(product);
 
-        setProductRecommendations(prev => {
-          const alreadyExists = prev.some(p => p.id === productDetails.id);
-          if (!alreadyExists) {
-            setProductNotClicked(true); // Reset the flag for unclicked product
-            return [...prev, productDetails];
-          }
-          return prev;
-        });
+              setProductRecommendations(prev => {
+                const alreadyExists = prev.some(p => p.id === productDetails.id);
+                if (!alreadyExists) {
+                  setProductNotClicked(true); // Reset the flag for unclicked product
+                  return [...prev, productDetails];
+                }
+                return prev;
+              });
+            }
+          });
+        }
       }
-    });}}
-   catch (err) {
+      catch (err) {
         console.error('Error parsing audio WebSocket message:', err);
       }
     });
@@ -262,12 +264,12 @@ useEffect(() => {
         },
         body: JSON.stringify({ session_id: session.current.info.session_id }),
       });
-  
+
       updateStatus('Streaming stopped');
     } catch (err) {
       console.error('Failed to stop streaming:', err);
     }
-  
+
     // Clean up Daily (audio)
     try {
       if (dailyCall.current) {
@@ -279,21 +281,21 @@ useEffect(() => {
     } catch (err) {
       console.error('Error cleaning up Daily call:', err);
     }
-  
+
     // Clean up LiveKit
     webSocket.current?.close();
     room.current?.disconnect();
-  
+
     // Clean up video
     if (videoRef.current) videoRef.current.srcObject = null;
     mediaStream.current = new MediaStream();
-  
+
     // Reset session
     session.current = {};
     setLoading(true);
     updateStatus('Session fully closed');
   };
-  
+
   const toggleMic = async () => {
     try {
       if (isMicOn) {
@@ -329,16 +331,16 @@ useEffect(() => {
   }, []);
 
   return (
-    <div className="w-full h-full bg-white rounded-md overflow-hidden">
-  
+    <div className="w-full h-full bg-white rounded-md overflow-hidden relative">
+
       <video
         ref={videoRef}
-        className="w-32 h-52 rounded-md shadow-lg object-cover"
+        className="w-32 h-44 rounded-md shadow-lg object-cover"
         autoPlay
         playsInline
         aria-label="Video feed"
       />
-  
+
       <button
         onClick={async () => {
           await closeSession();
@@ -348,7 +350,7 @@ useEffect(() => {
       >
         ✕
       </button>
-  
+
       <button
         onClick={toggleMic}
         className="absolute bottom-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
@@ -357,5 +359,5 @@ useEffect(() => {
       </button>
     </div>
   );
-  
+
 }
