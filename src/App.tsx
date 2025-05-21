@@ -100,47 +100,48 @@ function App({ userId }: AppProps) {
             {/* Desktop: HeyGen Draggable */}
             {!isMobile && (
               <>
-                <Draggable>
-                  <div className="w-28 h-fit gap-y-2  rounded-md shadow-lg flex flex-col items-center overflow-hidden relative">
-                    {!isAvatarSessionActive ? (
-                      <div className="relative w-full h-full">
-                        <video
-                          ref={videoRef}
-                          src="/june.mp4"
-                          className="w-full h-full object-cover"
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          aria-label="Static Assistant Video"
-                        />
-                        <button
-                          className="absolute bottom-1.5 right-1.5 bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-md hover:bg-orange-700 transition"
-                          onClick={handleStartAvatar}
-                        >
-                          ▶
-                        </button>
-                        <button
-                          className="absolute top-1.5 right-1.5 bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-md hover:bg-orange-700 transition"
-                          onClick={handleSwitchToText}
-                        >
-                          x
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="w-full h-full rounded-md overflow-hidden">
-                        <VideoAgent />
-                      </div>
-                    )}
-                    <button
-                      onClick={handleSwitchToText}
-                      className="w-full max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-2 py-2 rounded-full shadow-md hover:opacity-90 transition"
-                    >
-                      Switch to Text
-                    </button>
-                  </div>
-                </Draggable>
-
+                <div className="fixed bottom-6 right-6 z-50">
+                  <Draggable>
+                    <div className="w-28 h-fit gap-y-2  rounded-md shadow-lg flex flex-col items-center overflow-hidden relative">
+                      {!isAvatarSessionActive ? (
+                        <div className="relative w-full h-full">
+                          <video
+                            ref={videoRef}
+                            src="/june.mp4"
+                            className="w-full h-full object-cover"
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            aria-label="Static Assistant Video"
+                          />
+                          <button
+                            className="absolute bottom-1.5 right-1.5 bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-md hover:bg-orange-700 transition"
+                            onClick={handleStartAvatar}
+                          >
+                            ▶
+                          </button>
+                          <button
+                            className="absolute top-1.5 right-1.5 bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-md hover:bg-orange-700 transition"
+                            onClick={handleSwitchToText}
+                          >
+                            x
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="w-full h-full rounded-md overflow-hidden">
+                          <VideoAgent />
+                        </div>
+                      )}
+                      <button
+                        onClick={handleSwitchToText}
+                        className="w-full max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-2 py-2 rounded-full shadow-md hover:opacity-90 transition"
+                      >
+                        Switch to Text
+                      </button>
+                    </div>
+                  </Draggable>
+                </div>
               </>
             )}
 
