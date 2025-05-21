@@ -23,6 +23,7 @@ export function ProductPage() {
 
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [filters, setFilters] = useState<{ [key: string]: any }>({});
+  const [recommendations, setRecommendations] = useState<Product[]>([]);
 
   const parseFilters = () => {
     const params = new URLSearchParams(location.search);
@@ -53,26 +54,27 @@ export function ProductPage() {
     (total, item) => total + parseFloat(item.price.replace('$', '')) * item.quantity,
     0
   );
+  console.log('Total Price:', recommendations);
 
   return (
     <div className="h-screen flex flex-col">
-      {/* Sticky GPTResponder */}
-      <div className="sticky top-20 z-50 bg-white shadow-md">
-        <GPTResponder />
-      </div>
 
       {/* Scrollable product content */}
-      <section className="flex-1 overflow-y-auto bg-neutral-50 py-16">
+      <section className="flex-1 overflow-y-auto py-16">
         <div className="container mx-auto px-4">
           <button
             onClick={() => navigate(-1)}
-            className="mb-4 px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400"
+            className="mb-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
           >
             ← Back
           </button>
-          <h1 className="text-4xl font-serif text-center mb-12 text-neutral-800">
+          <h1 className="text-4xl font-serif text-center mb-10 text-neutral-800">
             Our Essentials
           </h1>
+          <div className=" mb-12">
+            <GPTResponder setRecommendations={setRecommendations} />
+
+          </div>
 
           {Object.keys(filters).length > 0 && (
             <div className="mb-6">
@@ -100,7 +102,9 @@ export function ProductPage() {
             {filteredProducts.length === 0 ? (
               <p className="text-center text-gray-600">No products match your criteria.</p>
             ) : (
-              filteredProducts.map((product) => (
+              // filteredProducts.map((product) => (
+              (recommendations.length > 0 ? recommendations : filteredProducts).map((product) => (
+
                 <div
                   key={product.id}
                   className="bg-white p-6 rounded-lg shadow-lg cursor-pointer"

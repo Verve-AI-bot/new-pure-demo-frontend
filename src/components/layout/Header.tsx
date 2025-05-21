@@ -1,8 +1,7 @@
+import { ChevronDown, ShoppingBag, User } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBag, User, ChevronDown } from 'lucide-react';
 import { Button } from '../ui/Button';
-import { SearchBar } from '../home/SearchBar';
 
 const collections = [
   { id: 'refreshing-toners', name: 'Refreshing Toners' },
@@ -95,7 +94,7 @@ export const Header: React.FC = () => {
             </nav>
 
             {/* SearchBar Component */}
-            <SearchBar />
+            {/* <SearchBar /> */}
           </div>
 
           {/* Icon Buttons Section */}

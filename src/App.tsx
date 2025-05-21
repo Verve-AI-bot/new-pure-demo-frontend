@@ -69,28 +69,29 @@ function App({ userId }: AppProps) {
       <CartOverlay />
 
       {/* Main layout container - Removed flex relative here if it was causing issues */}
-      <div className="min-h-screen bg-neutral-50 text-black flex flex-col"> {/* Added flex-col here */}
+      <div className="min-h-screen pt-5 bg-neutral-50 text-black flex flex-col"> {/* Added flex-col here */}
 
         {/* Container for Header and Main Content (Routes) */}
         {/* MODIFIED: Removed the large pt- value. Added pb-24 to make space at the bottom. */}
-        <div className="w-full px-5 pt-5 flex-grow pb-24"> {/* Added flex-grow, changed pt, added pb */}
-          <Header />
+        {/* <div className="w-full pt-5 flex-grow"> */}
+        {/* Added flex-grow, changed pt, added pb */}
+        <Header />
 
-          <main>
-            <Routes>
-              <Route path="/" element={<BrandStory />} />
-              <Route path="/product/:id" element={<ProductDetails />} />
-              <Route path="/collections" element={<FeaturedCollections />} />
-              <Route path="/about" element={<BrandStory />} />
-              <Route path="/shop" element={<ProductPage />} />
-              <Route path="/contactus" element={<VideoAgent/>} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
-              <Route path="/compare/:type" element={<ProductComparisonPage />} />
-              <Route path="/recommendations" element={<RecommendationPanelPage />} />
-            </Routes>
-          </main>
-        </div>
+        <main>
+          <Routes>
+            <Route path="/" element={<BrandStory />} />
+            <Route path="/product/:id" element={<ProductDetails />} />
+            <Route path="/collections" element={<FeaturedCollections />} />
+            <Route path="/about" element={<BrandStory />} />
+            <Route path="/shop" element={<ProductPage />} />
+            <Route path="/contactus" element={<VideoAgent />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/collections/:collectionId" element={<ProductsByCollection />} />
+            <Route path="/compare/:type" element={<ProductComparisonPage />} />
+            <Route path="/recommendations" element={<RecommendationPanelPage />} />
+          </Routes>
+        </main>
+        {/* </div> */}
 
         {/* HeyGen/Voice Agent Container (Fixed at top right) */}
         {/* This container is outside the main flex-grow content area */}
@@ -100,7 +101,7 @@ function App({ userId }: AppProps) {
             {!isMobile && (
               <>
                 <Draggable>
-                  <div className="w-28 h-44 bg-white rounded-md shadow-lg flex flex-col items-center overflow-hidden">
+                  <div className="w-28 h-fit gap-y-2  rounded-md shadow-lg flex flex-col items-center overflow-hidden relative">
                     {!isAvatarSessionActive ? (
                       <div className="relative w-full h-full">
                         <video
@@ -119,33 +120,40 @@ function App({ userId }: AppProps) {
                         >
                           ▶
                         </button>
+                        <button
+                          className="absolute top-1.5 right-1.5 bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow-md hover:bg-orange-700 transition"
+                          onClick={handleSwitchToText}
+                        >
+                          x
+                        </button>
                       </div>
                     ) : (
-                      <div className="w-full h-full bg-white rounded-md overflow-hidden">
-                        <VideoAgent/>
+                      <div className="w-full h-full rounded-md overflow-hidden">
+                        <VideoAgent />
                       </div>
                     )}
+                    <button
+                      onClick={handleSwitchToText}
+                      className="w-full max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-2 py-2 rounded-full shadow-md hover:opacity-90 transition"
+                    >
+                      Switch to Text
+                    </button>
                   </div>
                 </Draggable>
-                <button
-                  onClick={handleSwitchToText}
-                  className="w-full max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:opacity-90 transition"
-                >
-                  Switch to Text
-                </button>
+
               </>
             )}
 
             {/* Mobile: VoiceAgent and Switch button */}
             {isMobile && (
               <>
-                 <VoiceAgentConnector />
-                 <button
-                   onClick={handleSwitchToText}
-                   className="fixed top-14 right-1 w-auto max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:opacity-90 transition z-50"
-                 >
-                   Switch to Text
-                 </button>
+                <VoiceAgentConnector />
+                <button
+                  onClick={handleSwitchToText}
+                  className="fixed top-14 right-1 w-auto max-w-xs bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-md hover:opacity-90 transition z-50"
+                >
+                  Switch to Text
+                </button>
               </>
             )}
           </div>
@@ -153,11 +161,11 @@ function App({ userId }: AppProps) {
 
         {/* When Text Mode is Selected */}
         {/* MODIFIED: Removed the redundant wrapper div. GPTResponder is now a direct child. */}
-{selectedInterface === 'text' && (
-  <div className="sticky-header">
-    <GPTResponder />
-  </div>
-)}
+        {/* {selectedInterface === 'text' && (
+          <div className="fixed bottom-5 left-0 right-0 z-50 w-full max-w-5xl mx-auto flex flex-col">
+            <GPTResponder />
+          </div>
+        )} */}
 
       </div>
     </div>
@@ -171,10 +179,10 @@ function AppWrapper() {
   return (
     <CartProvider>
       <ProductClickProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <App userId={userId} />
-      </BrowserRouter>
+        <BrowserRouter>
+          <ScrollToTop />
+          <App userId={userId} />
+        </BrowserRouter>
       </ProductClickProvider>
     </CartProvider>
   );

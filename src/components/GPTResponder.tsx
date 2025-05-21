@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import pdata from "../components/products.json";
-import { Send } from "lucide-react";
+import { Search, Send } from "lucide-react";
 
 const generateSessionId = () =>
   `session${Math.random().toString(36).substring(2, 15)}`;
@@ -45,27 +45,30 @@ const TypingEffect = ({ text, onDone, speed = 30 }) => {
   return <span dangerouslySetInnerHTML={{ __html: displayedText }} />;
 };
 
-const GPTResponder = () => {
+type SetRecommendationsType = React.Dispatch<React.SetStateAction<any[]>>;
+
+const GPTResponder = ({ setRecommendations }: { setRecommendations?: SetRecommendationsType }) => {
   const [userInput, setUserInput] = useState("");
   const [gptOutput, setGptOutput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isTypingDone, setIsTypingDone] = useState(false);
   const [sessionId, setSessionId] = useState("");
+  const [isFetching, setIsFetching] = useState(false);
   const textareaRef = useRef(null);
   const navigate = useNavigate();
-  const messagesEndRef = useRef(null); // Ref for auto-scrolling
+  // const messagesEndRef = useRef(null); // Ref for auto-scrolling
 
   useEffect(() => {
     const currentSessionId = getOrCreateSessionId();
     setSessionId(currentSessionId);
   }, []);
 
-  useEffect(() => {
-    // Scroll to bottom when new messages arrive or typing finishes
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [gptOutput, isTypingDone]);
+  // useEffect(() => {
+  //   // Scroll to bottom when new messages arrive or typing finishes
+  //   if (messagesEndRef.current) {
+  //     messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+  //   }
+  // }, [gptOutput, isTypingDone]);
 
 
   const handleSend = async () => {
@@ -74,6 +77,8 @@ const GPTResponder = () => {
     const message = userInput;
     setUserInput("");
     setIsTypingDone(false); // Reset typing done state for next response
+    setIsFetching(true); // Start fetching
+
 
     try {
       const response = await fetch(
@@ -86,6 +91,7 @@ const GPTResponder = () => {
       );
 
       const data = await response.json();
+      console.log("Response from server:", data);
 
       setGptOutput(data.response);
       setIsTyping(true); // Start typing effect for the new response
@@ -95,14 +101,17 @@ const GPTResponder = () => {
       );
 
       if (mentionedProducts.length > 0) {
-        navigate("/recommendations", {
-          state: { message: data.response, recommendations: mentionedProducts },
-        });
+        setRecommendations(mentionedProducts);
+        // navigate("/recommendations", {
+        //   state: { message: data.response, recommendations: mentionedProducts },
+        // });
       }
     } catch (error) {
       console.error("Error fetching chat response:", error);
       setGptOutput("Sorry, I'm having trouble connecting right now.");
       setIsTyping(true); // Start typing effect for the error message
+    } finally {
+      setIsFetching(false); // Done fetching
     }
   };
 
@@ -112,56 +121,70 @@ const GPTResponder = () => {
   };
 
   return (
-<div className="sticky top-[140px] left-0 right-0 px-4 pt-4 pb-2 z-50 w-full max-w-full mx-auto flex flex-col bg-neutral-50">
-      <div className="relative bg-white border border-gray-300 rounded-full px-4 py-2 flex items-center flex-shrink-0">
+    // <div className="sticky top-[140px] left-0 right-0 z-50 w-full max-w-full mx-auto flex flex-col bg-orange-500">
+    <div className=" w-full max-w-full mx-auto flex flex-col">
+      <div className="relative w-full border border-gray-400 rounded-full flex items-center px-2 py-1 bg-white">
+        {/* Search Icon (fixed to left, aligned vertically) */}
+        <Search className="ml-2 mr-2 h-4 w-4 text-gray-600" />
+
+        {/* Textarea input */}
         <textarea
           ref={textareaRef}
           value={userInput}
           onChange={(e) => setUserInput(e.target.value)}
           rows={1}
           placeholder="Type your message..."
-          className="flex-1 bg-transparent resize-none text-base font-medium focus:outline-none"
-          style={{ height: "1.25rem", maxHeight: "6rem" }}
+          className="flex-1 resize-none text-sm bg-transparent focus:outline-none"
           disabled={isTyping}
           onInput={(e) => {
-            // Auto-resize textarea height
             e.currentTarget.style.height = "auto";
             e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
           }}
           onKeyPress={(e) => {
-             // Allow sending with Enter key (but not Shift+Enter)
-             if (e.key === 'Enter' && !e.shiftKey) {
-               e.preventDefault(); // Prevent default newline
-               handleSend();
-             }
-           }}
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              handleSend();
+            }
+          }}
         />
+
+        {/* Send Button */}
         <button
           onClick={handleSend}
-          disabled={isTyping || !userInput.trim()} // Disable send button if typing or input is empty
-          className="ml-2 w-10 h-10 rounded-full flex items-center justify-center bg-gray-200 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={isTyping || !userInput.trim()}
+          className=" w-8 h-8 rounded-full flex items-center justify-center bg-gray-300 hover:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <Send className="w-5 h-5 text-black" />
+          <Send className="w-4 h-4 text-black rotate-45" strokeWidth={3} />
         </button>
       </div>
-            {(isTyping || isTypingDone) && (
-        <div className="flex-grow overflow-y-auto mb-2"> {/* mb-2 adds space between messages and input */}
+
+      {/* {(isTyping || isTypingDone) && ( */}
+      {(isFetching || isTyping || isTypingDone) && (
+        <div className="flex-grow overflow-y-auto mt-1"> {/* mb-2 adds space between messages and input */}
           {/* Individual Message Bubble Container */}
           <div className="flex justify-start"> {/* Use justify-end for user messages if you add them */}
-            <div className="w-full rounded-full bg-gradient-to-r from-indigo-300 via-blue-300 to-green-300 p-[2px]">
+            <div className="w-full rounded-full bg-gradient-to-r from-indigo-300 via-blue-300 to-green-300 p-[1px]">
               <div className="bg-white rounded-full px-4 py-2">
-                <div className="text-sm text-gray-800 font-medium leading-relaxed break-words">
-                  {isTyping ? (
+                <div className="text-sm leading-relaxed break-words">
+                  {/* {isTyping ? (
+                    <TypingEffect text={gptOutput} onDone={handleTypingDone} />
+                  ) : (
+                    <span dangerouslySetInnerHTML={{ __html: gptOutput }} />
+                  )} */}
+                  {isFetching ? (
+                    <span className="text-sm text-gray-400">Just a sec . . .</span>
+                  ) : isTyping ? (
                     <TypingEffect text={gptOutput} onDone={handleTypingDone} />
                   ) : (
                     <span dangerouslySetInnerHTML={{ __html: gptOutput }} />
                   )}
+
                 </div>
               </div>
             </div>
           </div>
-           {/* Add a ref for scrolling to the latest message */}
-           <div ref={messagesEndRef} />
+          {/* Add a ref for scrolling to the latest message */}
+          {/* <div ref={messagesEndRef} /> */}
         </div>
       )}
     </div>
