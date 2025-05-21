@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import pdata from "../components/products.json";
 import { Search, Send } from "lucide-react";
+import { shuffleArray } from "@/lib/utils";
 
 const generateSessionId = () =>
   `session${Math.random().toString(36).substring(2, 15)}`;
@@ -45,9 +46,14 @@ const TypingEffect = ({ text, onDone, speed = 30 }) => {
   return <span dangerouslySetInnerHTML={{ __html: displayedText }} />;
 };
 
-type SetRecommendationsType = React.Dispatch<React.SetStateAction<any[]>>;
+const revolvingText = [
+  "Something for dry skin",
+  "Serums but no Vitamin C",
+  "Something for brightening but I don't take Niacinamide well",
+  "Treatments for frizzy hair"
+]
 
-const GPTResponder = ({ setRecommendations }: { setRecommendations?: SetRecommendationsType }) => {
+const GPTResponder = ({ setRecommendations }: { setRecommendations?: React.Dispatch<React.SetStateAction<any[]>> }) => {
   const [userInput, setUserInput] = useState("");
   const [gptOutput, setGptOutput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -56,6 +62,9 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: SetRecommen
   const [isFetching, setIsFetching] = useState(false);
   const textareaRef = useRef(null);
   const navigate = useNavigate();
+  const [placeholderText, setPlaceholderText] = useState("");
+  const [hasUserTyped, setHasUserTyped] = useState(false);
+
   // const messagesEndRef = useRef(null); // Ref for auto-scrolling
 
   useEffect(() => {
@@ -69,6 +78,23 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: SetRecommen
   //     messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
   //   }
   // }, [gptOutput, isTypingDone]);
+
+  // revolving text effect
+  useEffect(() => {
+    if (hasUserTyped) return; // Stop rotation if user has typed
+
+    const shuffled = shuffleArray(revolvingText);
+    let index = 0;
+
+    setPlaceholderText(shuffled[index]);
+
+    const interval = setInterval(() => {
+      index = (index + 1) % shuffled.length;
+      setPlaceholderText(shuffled[index]);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [hasUserTyped]);
 
 
   const handleSend = async () => {
@@ -131,9 +157,14 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: SetRecommen
         <textarea
           ref={textareaRef}
           value={userInput}
-          onChange={(e) => setUserInput(e.target.value)}
+          onChange={(e) => {
+            if (!hasUserTyped && e.target.value.trim() !== "") {
+              setHasUserTyped(true);
+            }
+            setUserInput(e.target.value);
+          }}
           rows={1}
-          placeholder="Type your message..."
+          placeholder={`"${placeholderText}...`}
           className="flex-1 resize-none text-sm bg-transparent focus:outline-none placeholder:italic placeholder:text-gray-400 placeholder:font-light placeholder:text-sm"
           disabled={isTyping}
           onInput={(e) => {
@@ -147,6 +178,7 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: SetRecommen
             }
           }}
         />
+
 
         {/* Send Button */}
         <button
