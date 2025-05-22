@@ -1,6 +1,7 @@
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useCart } from '../cart/CartContext';
+import GPTResponder from '../GPTResponder';
 import products from '../products.json';
 
 type ProductReview = {
@@ -23,14 +24,28 @@ type Product = {
 export const ProductDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { addToCart } = useCart();
+  const navigate = useNavigate();
+  const [recommendations, setRecommendations] = React.useState<Product[]>([]);
   const product = products.find((product) => product.id === Number(id)) as Product | undefined;
 
   if (!product) {
     return <p className="text-center text-red-500 mt-10">Product not found.</p>;
   }
 
+  console.log('Recommendations:', recommendations);
+
   return (
     <div className="container mx-auto px-4 py-12">
+      <button
+        onClick={() => navigate(-1)}
+        className="my-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
+      >
+        ← Back
+      </button>
+      <div className=" my-12">
+        <GPTResponder setRecommendations={setRecommendations} />
+
+      </div>
       <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
         {/* Product Image */}
         <img
