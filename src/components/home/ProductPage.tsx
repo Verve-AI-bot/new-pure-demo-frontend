@@ -59,7 +59,7 @@ export function ProductPage() {
     <div className="h-screen flex flex-col">
 
       {/* Scrollable product content */}
-      <section className="flex-1 overflow-y-auto py-16">
+      <section className="flex-1 py-16">
         <div className="container mx-auto px-4">
           <button
             onClick={() => navigate(-1)}
