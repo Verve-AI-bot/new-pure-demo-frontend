@@ -61,12 +61,19 @@ export function ProductPage() {
       {/* Scrollable product content */}
       <section className="flex-1 py-16">
         <div className="container mx-auto px-4">
-          <button
-            onClick={() => navigate(-1)}
+
+          {recommendations.length > 0 ? <button
+            onClick={() => setRecommendations([])}
             className="mb-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
           >
             ← Back
-          </button>
+          </button> :
+            <button
+              onClick={() => navigate(-1)}
+              className="mb-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
+            >
+              ← Back
+            </button>}
           <h1 className="text-4xl font-serif text-center mb-10 text-neutral-800">
             Our Essentials
           </h1>
