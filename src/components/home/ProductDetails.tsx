@@ -46,6 +46,10 @@ export const ProductDetails: React.FC = () => {
 
   console.log('Recommendations:', recommendations);
 
+  const filteredRecommendations = recommendations.filter(
+    (recommendedProduct) => recommendedProduct.id !== Number(id)
+  );
+
   return (
     <div className="container mx-auto px-4 py-12">
       <button
@@ -59,10 +63,10 @@ export const ProductDetails: React.FC = () => {
 
       </div>
       {
-        recommendations.length > 0 ? (
+        filteredRecommendations.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-            {recommendations.map((product) => (
+            {filteredRecommendations.map((product) => (
               <div
                 key={product.id}
                 className="bg-white p-6 rounded-lg shadow-lg cursor-pointer"
