@@ -66,7 +66,11 @@ export const ProductDetails: React.FC = () => {
               <div
                 key={product.id}
                 className="bg-white p-6 rounded-lg shadow-lg cursor-pointer"
-                onClick={() => navigate(`/product/${product.id}`)}
+                // onClick={() => navigate(`/product/${product.id}`)}
+                onClick={() => {
+                  setRecommendations([]);
+                  navigate(`/product/${product.id}`);
+                }}
               >
                 <img
                   src={product.image}
