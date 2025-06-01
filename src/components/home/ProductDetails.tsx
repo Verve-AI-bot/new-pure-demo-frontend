@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCart } from '../cart/CartContext';
 import GPTResponder from '../GPTResponder';
 import products from '../products.json';
+import { sendProductName } from '@/lib/sendProductContext';
 
 type ProductReview = {
   reviewer: string;
@@ -27,6 +28,17 @@ export const ProductDetails: React.FC = () => {
   const navigate = useNavigate();
   const [recommendations, setRecommendations] = React.useState<Product[]>([]);
   const product = products.find((product) => product.id === Number(id)) as Product | undefined;
+
+  useEffect(() => {
+    const postProductContext = async () => {
+      if (product) {
+        // Simulate fetching recommendations based on the product
+        console.log('Sending product name to backend:', product.name);
+        await sendProductName({ productName: product.name });
+      }
+    };
+    postProductContext();
+  }, [product]);
 
   if (!product) {
     return <p className="text-center text-red-500 mt-10">Product not found.</p>;
