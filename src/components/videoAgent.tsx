@@ -1,33 +1,35 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Daily from '@daily-co/daily-js';
 import { Room } from 'livekit-client';
-import { useNavigate } from 'react-router-dom'; // Make sure you import navigate
+import { useNavigate } from 'react-router-dom';
 import productData from '../components/products.json';
-const funMessages = [
-  'Summoning your virtual assistant...',
-  'Loading some cool AI magic...',
-  'Warming up the circuits...',
-  'Almost there, hang tight...',
-  'Assembling the digital charisma...',
+
+const quirkyMessages = [
+  "Loading... Don't worry, we're not applying a snail mask (yet). 🐌😜",
+  "Buffering... like your skin after a good exfoliation! ✨🧖‍♀️",
+  "Connecting... just like your skin cells after a hydrating serum. 💧🧬",
+  "Almost there... getting ready to glow! ✨🌟",
+  "Loading... finding the perfect moisturizer for this moment. 🧴🤔",
+  "Just a sec... even avatars need a beauty routine. 💅🤖",
+  "Hang tight... we're preparing your personalized skincare advice. 📝🧖",
+  "Loading... like a face mask absorbing impurities. 🎭💨",
+  "Be right back... applying digital sunscreen. ☀️💻🛡️",
 ];
 
 export default function VideoAgent({ onClose }: { onClose?: () => void }) {
-
   const [avatarID, setAvatarID] = useState('June_HR_public');
   const [voiceID, setVoiceID] = useState('');
   const [status, setStatus] = useState('');
   const [transcript, setTranscript] = useState('');
   const [productRecommendations, setProductRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
+  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isMicOn, setIsMicOn] = useState(true);
-
   const initialized = useRef(false);
-
-  const [productNotClicked, setProductNotClicked] = useState(true); // Track if user clicked on a product
+  const [productNotClicked, setProductNotClicked] = useState(true);
 
   const videoRef = useRef(null);
-  const navigate = useNavigate(); // Hook for navigation
+  const navigate = useNavigate();
 
   const API_CONFIG = {
     apiKey: "NGZiNTliNTEwODRkNGM0Zjg1ODUyMDkyYTgyZGFhOTItMTczMzAxODI1Nw==",
@@ -60,8 +62,7 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
 
   const getProductDetails = (keyword: string) => {
     const normalizedKeyword = keyword.toLowerCase().trim();
-    const product = productData.find((p) => p.name.toLowerCase() === normalizedKeyword);
-    return product || null;
+    return productData.find((p) => p.name.toLowerCase() === normalizedKeyword) || null;
   };
 
   const connectWebSocket = async (sessionId: string) => {
@@ -69,7 +70,7 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
       session_id: sessionId,
       session_token: session.current.token,
       silence_response: 'false',
-      opening_text: 'Hello, how can I help you?',
+      opening_text: 'Welcome to Pure Skincare. I am excited to help you shop. Can you share more about skincare or haircare needs?',
       stt_language: 'en',
     });
 
@@ -80,7 +81,6 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
       console.log('[WebSocket Message]', event.data);
       try {
         const data = JSON.parse(event.data);
-
         if (data.type === 'llm_response' && data.text) {
           console.log('[LLM Response Detected]', data.text);
           setTranscript((prev) => `${prev}\nLLM: ${data.text}`);
@@ -164,7 +164,7 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
         state: {
           message: "Here are some recommendations for you!",
           recommendations: productRecommendations,
-          key: Date.now(), // 👈 Unique key to force route re-evaluation
+          key: Date.now(),
         },
       });
     }
@@ -264,13 +264,11 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
         },
         body: JSON.stringify({ session_id: session.current.info.session_id }),
       });
-
       updateStatus('Streaming stopped');
     } catch (err) {
       console.error('Failed to stop streaming:', err);
     }
 
-    // Clean up Daily (audio)
     try {
       if (dailyCall.current) {
         await dailyCall.current.leave();
@@ -282,15 +280,12 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
       console.error('Error cleaning up Daily call:', err);
     }
 
-    // Clean up LiveKit
     webSocket.current?.close();
     room.current?.disconnect();
 
-    // Clean up video
     if (videoRef.current) videoRef.current.srcObject = null;
     mediaStream.current = new MediaStream();
 
-    // Reset session
     session.current = {};
     setLoading(true);
     updateStatus('Session fully closed');
@@ -323,6 +318,7 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
       await createNewSession();
       await startStreaming();
       startAudioStream();
+      setLoading(false); // Loader complete
     };
 
     initialize();
@@ -330,8 +326,25 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    let intervalId: NodeJS.Timeout;
+    if (loading) {
+      intervalId = setInterval(() => {
+        setCurrentMessageIndex((prev) => (prev + 1) % quirkyMessages.length);
+      }, 3000);
+    }
+    return () => clearInterval(intervalId);
+  }, [loading]);
+
   return (
-    <div className="w-full h-full bg-white rounded-md overflow-hidden relative">
+    <div className="w-full h-full bg-white rounded-md overflow-hidden relative flex justify-center items-center">
+
+      {loading && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white bg-opacity-80 z-10">
+          <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-orange-500"></div>
+          <p className="text-xs text-gray-600 mt-3 px-2 text-center">{quirkyMessages[currentMessageIndex]}</p>
+        </div>
+      )}
 
       <video
         ref={videoRef}
@@ -339,25 +352,29 @@ export default function VideoAgent({ onClose }: { onClose?: () => void }) {
         autoPlay
         playsInline
         aria-label="Video feed"
+        style={{ visibility: loading ? 'hidden' : 'visible' }}
       />
 
-      <button
-        onClick={async () => {
-          await closeSession();
-          if (onClose) onClose();
-        }}
-        className="absolute top-2 right-2 bg-gray-100 text-gray-800 px-1.5 py-0.5 text-xs rounded-full shadow-md hover:bg-gray-200 transition z-20"
-      >
-        ✕
-      </button>
+      {!loading && (
+        <>
+          <button
+            onClick={async () => {
+              await closeSession();
+              if (onClose) onClose();
+            }}
+            className="absolute top-2 right-2 bg-gray-100 text-gray-800 px-1.5 py-0.5 text-xs rounded-full shadow-md hover:bg-gray-200 transition z-20"
+          >
+            ✕
+          </button>
 
-      <button
-        onClick={toggleMic}
-        className="absolute bottom-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
-      >
-        {isMicOn ? "⏸" : "▶"}
-      </button>
+          <button
+            onClick={toggleMic}
+            className="absolute bottom-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow-md hover:bg-blue-700 transition"
+          >
+            {isMicOn ? "⏸" : "▶"}
+          </button>
+        </>
+      )}
     </div>
   );
-
 }
