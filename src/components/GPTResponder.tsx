@@ -1,19 +1,10 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import pdata from "../components/products.json";
-import { Search, Send } from "lucide-react";
+import { getOrCreateSessionId } from "@/lib/helpers";
 import { shuffleArray } from "@/lib/utils";
+import { Search, Send } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import pdata from "../components/products.json";
 
-const generateSessionId = () =>
-  `session${Math.random().toString(36).substring(2, 15)}`;
 
-const getOrCreateSessionId = () => {
-  const storedSessionId = sessionStorage.getItem("chatSessionId");
-  if (storedSessionId) return storedSessionId;
-  const newSessionId = generateSessionId();
-  sessionStorage.setItem("chatSessionId", newSessionId);
-  return newSessionId;
-};
 
 const TypingEffect = ({ text, onDone, speed = 30 }) => {
   const [displayedText, setDisplayedText] = useState("");
@@ -58,19 +49,20 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: React.Dispa
   const [gptOutput, setGptOutput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isTypingDone, setIsTypingDone] = useState(false);
-  const [sessionId, setSessionId] = useState("");
+  // const [sessionId, setSessionId] = useState("");
   const [isFetching, setIsFetching] = useState(false);
   const textareaRef = useRef(null);
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [placeholderText, setPlaceholderText] = useState("");
   const [hasUserTyped, setHasUserTyped] = useState(false);
+  const sessionId = getOrCreateSessionId(); // Get or create session ID
 
   // const messagesEndRef = useRef(null); // Ref for auto-scrolling
 
-  useEffect(() => {
-    const currentSessionId = getOrCreateSessionId();
-    setSessionId(currentSessionId);
-  }, []);
+  // useEffect(() => {
+  //   const currentSessionId = getOrCreateSessionId();
+  //   setSessionId(currentSessionId);
+  // }, []);
 
   // useEffect(() => {
   //   // Scroll to bottom when new messages arrive or typing finishes
