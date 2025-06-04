@@ -1,8 +1,10 @@
+import { getNudge } from "@/lib/getNudge";
 import { getOrCreateSessionId } from "@/lib/helpers";
 import { shuffleArray } from "@/lib/utils";
 import { Search, Send } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import pdata from "../components/products.json";
+import { useProductClick } from "./productClickedContext";
 
 
 
@@ -56,20 +58,35 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: React.Dispa
   const [placeholderText, setPlaceholderText] = useState("");
   const [hasUserTyped, setHasUserTyped] = useState(false);
   const sessionId = getOrCreateSessionId(); // Get or create session ID
+  const { clickedProductName } = useProductClick();
+  const [nudge, setNudge] = useState("");
 
-  // const messagesEndRef = useRef(null); // Ref for auto-scrolling
+  console.log("Session ID:", sessionId);
+  // get nudge from backend
+  useEffect(() => {
+    if (!clickedProductName) return; // Don't fetch if no product is clicked
+    setIsFetching(true); // Start fetching nudge
+    const fetchNudge = async () => {
+      console.log("useEffect triggered for product:", clickedProductName);
+      try {
+        const data = await getNudge({ productName: clickedProductName });
+        console.log("Nudge data:", data);
+        // setGptOutput(data.nudge || data.message || "No nudge available.");
+        setNudge(data.nudge || data.message || "No nudge available.");
+        // setIsTyping(true); // Start typing effect for the nudge
+        setIsFetching(false); // Done fetching
+      } catch (error) {
+        console.error("Error fetching nudge:", error);
+        // setGptOutput("Sorry, I'm having trouble connecting right now.");
+        // setIsTyping(true); // Start typing effect for the error message
+        setNudge("Sorry, I'm having trouble connecting right now.");
+        setIsFetching(false); // Done fetching
+      }
+    };
 
-  // useEffect(() => {
-  //   const currentSessionId = getOrCreateSessionId();
-  //   setSessionId(currentSessionId);
-  // }, []);
+    fetchNudge();
+  }, [clickedProductName]);
 
-  // useEffect(() => {
-  //   // Scroll to bottom when new messages arrive or typing finishes
-  //   if (messagesEndRef.current) {
-  //     messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-  //   }
-  // }, [gptOutput, isTypingDone]);
 
   // revolving text effect
   useEffect(() => {
@@ -96,6 +113,7 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: React.Dispa
     setUserInput("");
     setIsTypingDone(false); // Reset typing done state for next response
     setIsFetching(true); // Start fetching
+    setNudge(""); // Clear nudge for new message
 
 
     try {
@@ -182,7 +200,7 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: React.Dispa
       </div>
 
       {/* {(isTyping || isTypingDone) && ( */}
-      {(isFetching || isTyping || isTypingDone) && (
+      {(isFetching || isTyping || isTypingDone || nudge) && (
         <div className="flex-grow overflow-y-auto mt-1"> {/* mb-2 adds space between messages and input */}
           {/* Individual Message Bubble Container */}
           <div className="flex justify-start"> {/* Use justify-end for user messages if you add them */}
@@ -199,9 +217,19 @@ const GPTResponder = ({ setRecommendations }: { setRecommendations?: React.Dispa
                   ) : isTyping ? (
                     <TypingEffect text={gptOutput} onDone={handleTypingDone} />
                   ) : (
-                    <span dangerouslySetInnerHTML={{ __html: gptOutput }} />
+                    <>
+                      {nudge ? (
+                        <span dangerouslySetInnerHTML={{ __html: nudge }} />
+                      ) : (
+                        <span dangerouslySetInnerHTML={{ __html: gptOutput }} />
+                      )}
+                    </>
+                    // <span dangerouslySetInnerHTML={{ __html: gptOutput }} />
                   )}
-
+                  {/* {nudge && (
+                    <span dangerouslySetInnerHTML={{ __html: nudge }} />
+                  )
+                  } */}
                 </div>
               </div>
             </div>

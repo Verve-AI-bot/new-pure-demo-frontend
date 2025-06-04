@@ -2,8 +2,8 @@ import React, { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCart } from '../cart/CartContext';
 import GPTResponder from '../GPTResponder';
+import { useProductClick } from '../productClickedContext';
 import products from '../products.json';
-import { sendProductName } from '@/lib/sendProductContext';
 
 type ProductReview = {
   reviewer: string;
@@ -26,19 +26,21 @@ export const ProductDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { addToCart } = useCart();
   const navigate = useNavigate();
+  const { setClickedProductName } = useProductClick();
   const [recommendations, setRecommendations] = React.useState<Product[]>([]);
   const product = products.find((product) => product.id === Number(id)) as Product | undefined;
 
   useEffect(() => {
     const postProductContext = async () => {
+      setClickedProductName(product?.name || null);
       if (product) {
         // Simulate fetching recommendations based on the product
         console.log('Sending product name to backend:', product.name);
-        await sendProductName({ productName: product.name });
+        // await sendProductName({ productName: product.name });
       }
     };
     postProductContext();
-  }, [product]);
+  }, [product, setClickedProductName]);
 
   if (!product) {
     return <p className="text-center text-red-500 mt-10">Product not found.</p>;
@@ -50,10 +52,15 @@ export const ProductDetails: React.FC = () => {
     (recommendedProduct) => recommendedProduct.id !== Number(id)
   );
 
+  const handleBackClick = () => {
+    setClickedProductName(null);
+    navigate(-1);
+  };
+
   return (
     <div className="container mx-auto px-4 py-12">
       <button
-        onClick={() => navigate(-1)}
+        onClick={() => handleBackClick()}
         className="my-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
       >
         ← Back
