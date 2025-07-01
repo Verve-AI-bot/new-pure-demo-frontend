@@ -1,20 +1,14 @@
 // ProductPage.tsx (URL-based filtering)
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useCart } from '../cart/CartContext';
 import productsData from '../products.json';
 import GPTResponder from '../GPTResponder';
+import ProductCard, { Product } from './ProductCardComp';
+import TopSection from './TopSection';
+import ProductCardSkeleton from './ProductCardSkeleton';
 
-interface Product {
-  id: number;
-  name: string;
-  description: string;
-  image: string;
-  price: string;
-  category: string;
-  type: string;
-  benefits: string[];
-}
+
 
 export function ProductPage() {
   const { addToCart, cart } = useCart();
@@ -24,6 +18,7 @@ export function ProductPage() {
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [filters, setFilters] = useState<{ [key: string]: any }>({});
   const [recommendations, setRecommendations] = useState<Product[]>([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState<boolean>(false);
 
   const parseFilters = () => {
     const params = new URLSearchParams(location.search);
@@ -56,30 +51,14 @@ export function ProductPage() {
   );
 
   return (
-    <div className="h-screen flex flex-col">
+    <div className="h-full w-full flex flex-col relative">
 
       {/* Scrollable product content */}
-      <section className="flex-1 py-16">
-        <div className="container mx-auto px-4">
-
-          {recommendations.length > 0 ? <button
-            onClick={() => setRecommendations([])}
-            className="mb-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
-          >
-            ← Back
-          </button> :
-            <button
-              onClick={() => navigate(-1)}
-              className="mb-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
-            >
-              ← Back
-            </button>}
-          <h1 className="text-4xl font-serif text-center mb-10 text-neutral-800">
-            Our Essentials
-          </h1>
-          <div className=" mb-12">
-            <GPTResponder setRecommendations={setRecommendations} />
-
+      <section className="flex-1 py-16 md:py-20">
+        <div className=" md:container mx-auto">
+          <TopSection onBack={() => recommendations.length > 0 ? setRecommendations([]) : navigate(-1)} />
+          <div className="md:mb-6 max-md:fixed max-md:z-40 max-md:bottom-4 max-md:w-full max-md:px-4 max-md:left-1/2 max-md:-translate-x-1/2">
+            <GPTResponder setRecommendations={setRecommendations} setRecommendationsLoading={setRecommendationsLoading} />
           </div>
 
           {Object.keys(filters).length > 0 && (
@@ -104,80 +83,24 @@ export function ProductPage() {
             </div>
           )}
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-12">
-            {filteredProducts.length === 0 ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* {1 === 1 ? ( */}
+            {recommendationsLoading ? (
+              // Show skeletons while loading recommendations
+              Array.from({ length: 3 }).map((_, idx) => (
+                <ProductCardSkeleton key={idx} />
+              ))
+            ) : filteredProducts.length === 0 ? (
               <p className="text-center text-gray-600">No products match your criteria.</p>
             ) : (
-              // filteredProducts.map((product) => (
               (recommendations.length > 0 ? recommendations : filteredProducts).map((product) => (
-
-                <div
-                  key={product.id}
-                  className="bg-white p-6 rounded-lg shadow-lg cursor-pointer"
-                  onClick={() => navigate(`/product/${product.id}`)}
-                >
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-[350px] object-cover rounded-lg mb-6"
-                  />
-                  <h2 className="text-2xl font-medium text-neutral-800 mb-4">
-                    {product.name}
-                  </h2>
-                  <p className="text-neutral-600 mb-6">{product.description}</p>
-                  <ul className="list-disc list-inside mb-6 text-neutral-600">
-                    {product.benefits.map((benefit, index) => (
-                      <li key={index}>{benefit}</li>
-                    ))}
-                  </ul>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xl font-bold text-neutral-800">
-                      ${parseFloat(product.price.replace('$', '')).toFixed(2)}
-                    </span>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        addToCart({
-                          id: product.id,
-                          name: product.name,
-                          price: product.price,
-                          quantity: 1,
-                          image: product.image,
-                        });
-                      }}
-                      className="bg-black text-white py-2 px-6 rounded-lg hover:bg-neutral-800 transition"
-                    >
-                      Add to Cart
-                    </button>
-                  </div>
-                </div>
+                <Link to={`/product/${product.id}`} key={product.id}>
+                  <ProductCard product={product} addToCart={addToCart} />
+                </Link>
               ))
             )}
           </div>
 
-          <div className="mt-16 bg-white p-6 rounded-lg shadow-lg">
-            <h2 className="text-2xl font-medium text-neutral-800 mb-4">Cart Summary</h2>
-            <ul className="mb-4">
-              {cart.map((item) => (
-                <li key={item.id} className="flex justify-between mb-2">
-                  <span>
-                    {item.name} x {item.quantity}
-                  </span>
-                  <span>
-                    $
-                    {(
-                      (parseFloat(item.price.replace('$', '')) || 0) *
-                      (item.quantity || 0)
-                    ).toFixed(2)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="flex justify-between font-bold text-lg">
-              <span>Total:</span>
-              <span>${totalPrice.toFixed(2)}</span>
-            </div>
-          </div>
         </div>
       </section>
     </div>

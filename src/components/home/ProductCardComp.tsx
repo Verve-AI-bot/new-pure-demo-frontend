@@ -1,5 +1,9 @@
 import React from "react";
-
+type ProductReview = {
+    reviewer: string;
+    rating: number;
+    comment: string;
+};
 export type Product = {
     id: number;
     name: string;
@@ -9,7 +13,11 @@ export type Product = {
     category: string;
     type: string;
     benefits: string[];
+    ingredients: []
+    reviews: ProductReview[];
+
 }
+
 
 interface ProductCardProps {
     product: Product
@@ -49,7 +57,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, addToCart }) => {
             </ul> 
             */}
             <div className="flex justify-between items-center">
-                <span className="text-xl font-bold text-neutral-800">
+                <span className="text-lg md:text-xl font-bold text-neutral-800">
                     ${parseFloat(product.price.replace("$", "")).toFixed(2)}
                 </span>
                 <button
@@ -63,7 +71,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, addToCart }) => {
                             image: product.image,
                         });
                     }}
-                    className="bg-black text-white py-2 px-6 rounded-lg hover:bg-neutral-800 transition"
+                    className="bg-black text-white text-sm md:text-base py-1.5 md:py-2 px-4 md:px-6 rounded-lg hover:bg-neutral-800 transition"
                 >
                     Add to Cart
                 </button>

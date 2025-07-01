@@ -1,26 +1,29 @@
-import React, { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useCart } from '../cart/CartContext';
 import GPTResponder from '../GPTResponder';
 import products from '../products.json';
 import { sendProductName } from '@/lib/sendProductContext';
+import TopSection from './TopSection';
+import ProductCardSkeleton from './ProductCardSkeleton';
+import ProductCard, { Product } from './ProductCardComp';
 
-type ProductReview = {
-  reviewer: string;
-  rating: number;
-  comment: string;
-};
+// type ProductReview = {
+//   reviewer: string;
+//   rating: number;
+//   comment: string;
+// };
 
-type Product = {
-  id: number;
-  name: string;
-  image: string;
-  description: string;
-  price: string;
-  benefits: string[];
-  ingredients: string[];
-  reviews: ProductReview[];
-};
+// type Product = {
+//   id: number;
+//   name: string;
+//   image: string;
+//   description: string;
+//   price: string;
+//   benefits: string[];
+//   ingredients: string[];
+//   reviews: ProductReview[];
+// };
 
 export const ProductDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +31,8 @@ export const ProductDetails: React.FC = () => {
   const navigate = useNavigate();
   const [recommendations, setRecommendations] = React.useState<Product[]>([]);
   const product = products.find((product) => product.id === Number(id)) as Product | undefined;
+  const [recommendationsLoading, setRecommendationsLoading] = useState<boolean>(false);
+
 
   useEffect(() => {
     const postProductContext = async () => {
@@ -51,66 +56,72 @@ export const ProductDetails: React.FC = () => {
   );
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <button
-        onClick={() => navigate(-1)}
-        className="my-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
-      >
-        ← Back
-      </button>
-      <div className=" my-12">
-        <GPTResponder setRecommendations={setRecommendations} />
+    <div className="md:container mx-auto py-12 md:py-20">
+      <div className='max-md:pt-4 md:pb-2'>
+        <TopSection onBack={() => navigate(-1)} showText={false} />
+      </div>
+      <div className="md:mb-6 max-md:fixed max-md:z-40 max-md:bottom-4 max-md:w-full max-md:px-4 max-md:left-1/2 max-md:-translate-x-1/2">
+        <GPTResponder setRecommendations={setRecommendations} setRecommendationsLoading={setRecommendationsLoading} />
 
       </div>
-      {
+      {recommendationsLoading ? (
+        // Show skeletons while loading recommendations
+        Array.from({ length: 3 }).map((_, idx) => (
+          <ProductCardSkeleton key={idx} />
+        ))
+      ) :
         filteredRecommendations.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredRecommendations.map((product) => (
-              <div
-                key={product.id}
-                className="bg-white p-6 rounded-lg shadow-lg cursor-pointer"
-                // onClick={() => navigate(`/product/${product.id}`)}
-                onClick={() => {
-                  setRecommendations([]);
-                  navigate(`/product/${product.id}`);
-                }}
-              >
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-[350px] object-cover rounded-lg mb-6"
-                />
-                <h2 className="text-2xl font-medium text-neutral-800 mb-4">
-                  {product.name}
-                </h2>
-                <p className="text-neutral-600 mb-6">{product.description}</p>
-                <ul className="list-disc list-inside mb-6 text-neutral-600">
-                  {product.benefits.map((benefit, index) => (
-                    <li key={index}>{benefit}</li>
-                  ))}
-                </ul>
-                <div className="flex justify-between items-center">
-                  <span className="text-xl font-bold text-neutral-800">
-                    ${parseFloat(product.price.replace('$', '')).toFixed(2)}
-                  </span>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      addToCart({
-                        id: product.id,
-                        name: product.name,
-                        price: product.price,
-                        quantity: 1,
-                        image: product.image,
-                      });
-                    }}
-                    className="bg-black text-white py-2 px-6 rounded-lg hover:bg-neutral-800 transition"
-                  >
-                    Add to Cart
-                  </button>
-                </div>
-              </div>
+              // <div
+              //   key={product.id}
+              //   className="bg-white p-6 rounded-lg shadow-lg cursor-pointer"
+              //   // onClick={() => navigate(`/product/${product.id}`)}
+              //   onClick={() => {
+              //     setRecommendations([]);
+              //     navigate(`/product/${product.id}`);
+              //   }}
+              // >
+              //   <img
+              //     src={product.image}
+              //     alt={product.name}
+              //     className="w-full h-[350px] object-cover rounded-lg mb-6"
+              //   />
+              //   <h2 className="text-2xl font-medium text-neutral-800 mb-4">
+              //     {product.name}
+              //   </h2>
+              //   <p className="text-neutral-600 mb-6">{product.description}</p>
+              //   <ul className="list-disc list-inside mb-6 text-neutral-600">
+              //     {product.benefits.map((benefit, index) => (
+              //       <li key={index}>{benefit}</li>
+              //     ))}
+              //   </ul>
+              //   <div className="flex justify-between items-center">
+              //     <span className="text-xl font-bold text-neutral-800">
+              //       ${parseFloat(product.price.replace('$', '')).toFixed(2)}
+              //     </span>
+              //     <button
+              //       onClick={(e) => {
+              //         e.stopPropagation();
+              //         addToCart({
+              //           id: product.id,
+              //           name: product.name,
+              //           price: product.price,
+              //           quantity: 1,
+              //           image: product.image,
+              //         });
+              //       }}
+              //       className="bg-black text-white py-2 px-6 rounded-lg hover:bg-neutral-800 transition"
+              //     >
+              //       Add to Cart
+              //     </button>
+              //   </div>
+              // </div>
+              <Link to={`/product/${product.id}`} onClick={() => {
+                setRecommendations([]);
+              }} key={product.id}>
+                <ProductCard product={product} addToCart={addToCart} />
+              </Link>
             ))}
           </div>
 
@@ -123,7 +134,7 @@ export const ProductDetails: React.FC = () => {
               <img
                 src={product.image}
                 alt={product.name}
-                className="w-full md:w-1/2 max-h-96 object-cover rounded-lg shadow-md"
+                className="w-full md:w-1/2 max-h-96 object-cover max-md:w-full max-md:aspect-square rounded-lg shadow-md"
               />
 
               {/* Product Info */}

@@ -36,7 +36,7 @@ function App({ userId }: AppProps) {
         {/* Added flex-grow, changed pt, added pb */}
         <Header />
 
-        <main className="max-w-7xl mx-auto px-4 md:px-6 lg:px-4 xl:px-0">
+        <main className="w-full mx-auto px-4 md:px-6 lg:px-4 xl:px-0">
           <Routes>
             <Route path="/" element={<BrandStory />} />
             <Route path="/product/:id" element={<ProductDetails />} />

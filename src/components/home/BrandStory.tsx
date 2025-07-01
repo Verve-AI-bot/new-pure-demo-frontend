@@ -1,6 +1,5 @@
-import React from 'react';
+import { Droplets, Leaf, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Leaf, Droplets, Shield } from 'lucide-react';
 
 const features = [
   {
