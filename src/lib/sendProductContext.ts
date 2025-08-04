@@ -10,7 +10,7 @@ export const sendProductName = async ({ productName }: ProductContext) => {
   const sessionId = getOrCreateSessionId();
   try {
     const response = await fetch(
-      `https://textagentbaseline-kekj.onrender.com/product/${sessionId}`,
+      `https://langchain-chatbot-ey17.onrender.com/product/${sessionId}`,
       {
         method: "POST",
         headers: {
@@ -25,6 +25,7 @@ export const sendProductName = async ({ productName }: ProductContext) => {
     }
 
     const data = await response.json();
+    console.log("data", data);
     return data;
   } catch (error) {
     console.error("Error sending product name:", error);
