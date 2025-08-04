@@ -57,7 +57,7 @@ export function ProductPage() {
       <section className="flex-1 py-16 md:py-20">
         <div className=" md:container mx-auto">
           <TopSection onBack={() => recommendations.length > 0 ? setRecommendations([]) : navigate(-1)} />
-          <div className="md:mb-6 max-md:fixed max-md:z-40 max-md:bottom-4 max-md:w-full max-md:px-4 max-md:left-1/2 max-md:-translate-x-1/2">
+          <div className="md:mb-6 max-md:fixed max-md:z-40 max-md:bottom-4 max-md:w-full max-md:px-0 max-md:left-1/2 max-md:-translate-x-1/2">
             <GPTResponder setRecommendations={setRecommendations} setRecommendationsLoading={setRecommendationsLoading} />
           </div>
 
