@@ -7,6 +7,7 @@ import { sendProductName } from '@/lib/sendProductContext';
 import TopSection from './TopSection';
 import ProductCardSkeleton from './ProductCardSkeleton';
 import ProductCard, { Product } from './ProductCardComp';
+import { getOrCreateSessionId } from '@/lib/helpers';
 
 // type ProductReview = {
 //   reviewer: string;
@@ -32,6 +33,8 @@ export const ProductDetails: React.FC = () => {
   const [recommendations, setRecommendations] = React.useState<Product[]>([]);
   const product = products.find((product) => product.id === Number(id)) as Product | undefined;
   const [recommendationsLoading, setRecommendationsLoading] = useState<boolean>(false);
+  const [oneLiner, setOneLiner] = useState<string>('')
+  const [productQuestions, setProductQuestions] = useState<string[]>([])
 
 
   useEffect(() => {
@@ -39,7 +42,10 @@ export const ProductDetails: React.FC = () => {
       if (product) {
         // Simulate fetching recommendations based on the product
         console.log('Sending product name to backend:', product.name);
-        await sendProductName({ productName: product.name });
+        const productContextStuff = await sendProductName({ productName: product.name });
+        setOneLiner(productContextStuff?.one_liner)
+        setProductQuestions(productContextStuff?.dynamic_questions)
+        console.log('productstuff', productContextStuff)
       }
     };
     postProductContext();
@@ -55,13 +61,22 @@ export const ProductDetails: React.FC = () => {
     (recommendedProduct) => recommendedProduct.id !== Number(id)
   );
 
+  const handleProductDetailsBack = () => {
+    setRecommendations([]);
+    setOneLiner("")
+    setProductQuestions([])
+    console.log('Navigating back from ProductDetails');
+    getOrCreateSessionId(true); // Force a new session ID when navigating back
+    navigate(-1);
+  }
+
   return (
     <div className="md:container mx-auto py-12 md:py-20">
       <div className='max-md:pt-4 md:pb-2'>
-        <TopSection onBack={() => navigate(-1)} showText={false} />
+        <TopSection onBack={handleProductDetailsBack} showText={false} />
       </div>
-      <div className="md:mb-6 max-md:fixed max-md:z-40 max-md:bottom-4 max-md:w-full max-md:px-4 max-md:left-1/2 max-md:-translate-x-1/2">
-        <GPTResponder setRecommendations={setRecommendations} setRecommendationsLoading={setRecommendationsLoading} />
+      <div className="md:mb-6 max-md:fixed max-md:z-40 max-md:bottom-4 max-md:w-full max-md:px-0 max-md:left-1/2 max-md:-translate-x-1/2">
+        <GPTResponder setRecommendations={setRecommendations} setRecommendationsLoading={setRecommendationsLoading} oneLiner={oneLiner} productQuestions={productQuestions} />
 
       </div>
       {recommendationsLoading ? (
@@ -73,50 +88,6 @@ export const ProductDetails: React.FC = () => {
         filteredRecommendations.length > 0 ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredRecommendations.map((product) => (
-              // <div
-              //   key={product.id}
-              //   className="bg-white p-6 rounded-lg shadow-lg cursor-pointer"
-              //   // onClick={() => navigate(`/product/${product.id}`)}
-              //   onClick={() => {
-              //     setRecommendations([]);
-              //     navigate(`/product/${product.id}`);
-              //   }}
-              // >
-              //   <img
-              //     src={product.image}
-              //     alt={product.name}
-              //     className="w-full h-[350px] object-cover rounded-lg mb-6"
-              //   />
-              //   <h2 className="text-2xl font-medium text-neutral-800 mb-4">
-              //     {product.name}
-              //   </h2>
-              //   <p className="text-neutral-600 mb-6">{product.description}</p>
-              //   <ul className="list-disc list-inside mb-6 text-neutral-600">
-              //     {product.benefits.map((benefit, index) => (
-              //       <li key={index}>{benefit}</li>
-              //     ))}
-              //   </ul>
-              //   <div className="flex justify-between items-center">
-              //     <span className="text-xl font-bold text-neutral-800">
-              //       ${parseFloat(product.price.replace('$', '')).toFixed(2)}
-              //     </span>
-              //     <button
-              //       onClick={(e) => {
-              //         e.stopPropagation();
-              //         addToCart({
-              //           id: product.id,
-              //           name: product.name,
-              //           price: product.price,
-              //           quantity: 1,
-              //           image: product.image,
-              //         });
-              //       }}
-              //       className="bg-black text-white py-2 px-6 rounded-lg hover:bg-neutral-800 transition"
-              //     >
-              //       Add to Cart
-              //     </button>
-              //   </div>
-              // </div>
               <Link to={`/product/${product.id}`} onClick={() => {
                 setRecommendations([]);
               }} key={product.id}>
